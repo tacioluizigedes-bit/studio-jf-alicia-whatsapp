@@ -154,7 +154,7 @@
       "name": "Manutenção Cílios Volume Brasileiro",
       "category": "manutencao_cilios",
       "price": 60,
-      "durationMinutes": 60,
+      "durationMinutes": 90,
       "description": "Manutenção até 20 dias (R$ 60,00 - duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
     },
     {

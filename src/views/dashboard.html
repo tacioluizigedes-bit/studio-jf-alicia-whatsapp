@@ -716,13 +716,31 @@
           </div>
         </div>
 
+        <!-- BARRA RÁPIDA DOS 12 MESES (SELEÇÃO EM 1 CLIQUE DO CALENDÁRIO TRADICIONAL) -->
+        <div class="bg-dark-900/90 p-3 rounded-xl border border-amber-500/30 flex flex-col gap-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+            <span class="flex items-center gap-1.5 text-amber-300 font-extrabold text-xs">
+              <span class="text-base">📅</span>
+              <span>Escolha o Mês do Calendário Tradicional:</span>
+            </span>
+            <span id="lblCalendarTraditionalDetail" class="text-emerald-300 font-mono text-[11px] bg-dark-800 px-3 py-1 rounded-lg border border-dark-600">
+              Dezembro de 2026: 31 dias • Inicia na Terça-feira (TER)
+            </span>
+          </div>
+
+          <!-- Grade dos 12 Botões de Meses (Janeiro a Dezembro) -->
+          <div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5" id="monthQuickButtonsContainer">
+            <!-- Injetado dinamicamente via renderMonthQuickButtons() -->
+          </div>
+        </div>
+
         <!-- BARRA DE AJUSTES: MÊS, ANO, TEMA, FRASE E ATALHOS -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-dark-700">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-dark-700">
           
           <!-- Seletor de Mês e Ano -->
           <div class="md:col-span-4 bg-dark-900/60 p-3 rounded-xl border border-dark-700 flex flex-col gap-2">
             <label class="text-[11px] font-bold text-amber-300 flex items-center justify-between">
-              <span>🗓️ Período do Calendário</span>
+              <span>🗓️ Mês & Ano Selecionados</span>
               <span id="lblCurrentMonthDays" class="text-slate-400 font-normal text-[10px]">31 dias</span>
             </label>
             <div class="flex items-center gap-2">
@@ -739,10 +757,10 @@
                 <option value="9">Setembro (09)</option>
                 <option value="10">Outubro (10)</option>
                 <option value="11">Novembro (11)</option>
-                <option value="12">Dezembro (12)</option>
+                <option value="12" selected>Dezembro (12)</option>
               </select>
               <select id="statusYearSelect" onchange="onStatusMonthYearChange()" class="w-24 h-10 bg-dark-700 border border-dark-600 rounded-lg px-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400">
-                <option value="2026">2026</option>
+                <option value="2026" selected>2026</option>
                 <option value="2027">2027</option>
                 <option value="2028">2028</option>
               </select>
@@ -826,12 +844,13 @@
                 Agenda Aberta ♡
               </div>
 
-              <!-- Faixa / Placa Metálica do Mês Selecionado -->
+              <!-- Faixa / Placa Metálica do Mês Selecionado (Clicável para Mudar o Mês) -->
               <div style="display: flex; justify-content: center; margin-bottom: 6px;">
-                <div id="posterMonthPill" class="font-cinzel" style="min-width: 370px; padding: 6px 24px; border-radius: 9999px; background: linear-gradient(135deg, #a6701b 0%, #f7cf57 25%, #fff9d2 50%, #e0ab32 75%, #88540c 100%); border: 1.5px solid #ffe885; box-shadow: 0 6px 18px rgba(166, 112, 27, 0.4), inset 0 1px 3px rgba(255, 255, 255, 0.8); display: inline-flex; align-items: center; justify-content: center; gap: 12px; color: #381a04; font-weight: 800; font-size: 26px; letter-spacing: 4px; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);">
+                <div id="posterMonthPill" onclick="openMonthPickerModal()" title="Toque aqui para alterar o Mês" class="cursor-pointer hover:scale-105 active:scale-95 transition font-cinzel" style="pointer-events: auto; min-width: 370px; padding: 6px 24px; border-radius: 9999px; background: linear-gradient(135deg, #a6701b 0%, #f7cf57 25%, #fff9d2 50%, #e0ab32 75%, #88540c 100%); border: 1.5px solid #ffe885; box-shadow: 0 6px 18px rgba(166, 112, 27, 0.4), inset 0 1px 3px rgba(255, 255, 255, 0.8); display: inline-flex; align-items: center; justify-content: center; gap: 12px; color: #381a04; font-weight: 800; font-size: 26px; letter-spacing: 4px; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);">
                   <span style="font-size: 18px; color: #693b04;">✦</span>
                   <span id="posterMonthNameText">DEZEMBRO</span>
                   <span style="font-size: 18px; color: #693b04;">✦</span>
+                  <span style="font-size: 14px; color: #693b04; opacity: 0.75; margin-left: 2px;">▼</span>
                 </div>
               </div>
 
@@ -988,6 +1007,43 @@
 
       <div class="mt-4 pt-3 border-t border-dark-600 flex justify-end">
         <button type="button" onclick="closeDayStatusModal()" class="px-4 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 text-slate-300 text-xs font-semibold">Fechar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: SELEÇÃO RÁPIDA DE MÊS DO CALENDÁRIO TRADICIONAL -->
+  <div id="monthPickerModal" onclick="if(event.target === this) closeMonthPickerModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bottom-sheet-enter bg-dark-800 border border-dark-600 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative">
+      
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-dark-600">
+        <div>
+          <span class="text-[11px] font-bold text-amber-400">Janaína Ferreira — Studio JF</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>📅 Selecionar Mês do Calendário Tradicional</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Cada dia do mês corresponderá exatamente ao dia da semana do calendário</p>
+        </div>
+        <button type="button" onclick="closeMonthPickerModal()" class="w-8 h-8 rounded-lg bg-dark-700 hover:bg-dark-600 text-slate-300 flex items-center justify-center text-sm font-bold">&times;</button>
+      </div>
+
+      <!-- Seletor do Ano no Modal -->
+      <div class="flex items-center justify-between bg-dark-900/80 p-2.5 rounded-xl border border-dark-700 mb-4">
+        <span class="text-xs font-bold text-slate-300">Ano de Referência:</span>
+        <div class="flex items-center gap-1.5" id="modalYearButtonsGroup">
+          <button type="button" onclick="setModalSelectedYear(2026)" id="modalYearBtn-2026" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-dark-900 shadow">2026</button>
+          <button type="button" onclick="setModalSelectedYear(2027)" id="modalYearBtn-2027" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-dark-700 text-slate-300 hover:text-white">2027</button>
+          <button type="button" onclick="setModalSelectedYear(2028)" id="modalYearBtn-2028" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-dark-700 text-slate-300 hover:text-white">2028</button>
+        </div>
+      </div>
+
+      <!-- Grade dos 12 Meses com Detalhes dos Dias -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="modalMonthCardsGrid">
+        <!-- Preenchido dinamicamente via renderModalMonthCards() -->
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-dark-600 flex justify-end">
+        <button type="button" onclick="closeMonthPickerModal()" class="px-4 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 text-slate-300 text-xs font-semibold">Fechar</button>
       </div>
 
     </div>
@@ -4880,9 +4936,24 @@
     // =========================================================================
     let currentStatusConfig = null;
     let selectedEditingDay = null;
+    let modalSelectedYear = 2026;
+
     const STATUS_MONTH_NAMES = [
       'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+
+    const STATUS_MONTH_SHORT = [
+      'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
+      'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'
+    ];
+
+    const DOW_LONG_NAMES = [
+      'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'
+    ];
+
+    const DOW_SHORT_NAMES = [
+      'DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'
     ];
 
     const STATUS_PHRASE_PRESETS = [
@@ -4904,13 +4975,132 @@
       }
     }
 
-    async function loadStatusCalendarData() {
+    // Renderiza a barra visual dos 12 meses para clique rápido
+    function renderMonthQuickButtons() {
+      const container = document.getElementById('monthQuickButtonsContainer');
+      if (!container) return;
+
+      const activeMonth = currentStatusConfig ? currentStatusConfig.month : 12;
+      const activeYear = currentStatusConfig ? currentStatusConfig.year : 2026;
+
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        const isActive = m === activeMonth;
+        const firstDay = new Date(activeYear, m - 1, 1);
+        const dowSigla = DOW_SHORT_NAMES[firstDay.getDay()];
+
+        if (isActive) {
+          html += `
+            <button type="button" onclick="selectStatusMonthDirect(${m})" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-dark-900 font-extrabold shadow-lg shadow-amber-500/30 scale-[1.03] border border-amber-300 transition">
+              <span class="text-xs uppercase tracking-wider">${STATUS_MONTH_SHORT[m - 1]}</span>
+              <span class="text-[9px] font-bold text-dark-900/80 leading-none mt-0.5">1º ${dowSigla}</span>
+            </button>
+          `;
+        } else {
+          html += `
+            <button type="button" onclick="selectStatusMonthDirect(${m})" class="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-dark-800 hover:bg-dark-700 text-slate-300 hover:text-white border border-dark-600 hover:border-amber-500/40 transition">
+              <span class="text-xs font-bold">${STATUS_MONTH_SHORT[m - 1]}</span>
+              <span class="text-[9px] text-slate-500 leading-none mt-0.5">1º ${dowSigla}</span>
+            </button>
+          `;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    // Altera o mês diretamente em 1 toque
+    function selectStatusMonthDirect(m) {
+      const monthSel = document.getElementById('statusMonthSelect');
+      const yearSel = document.getElementById('statusYearSelect');
+      if (monthSel) monthSel.value = m;
+      const year = yearSel ? parseInt(yearSel.value, 10) : 2026;
+      loadStatusCalendarData(year, m);
+
+      showToast(`Mês alterado para ${STATUS_MONTH_NAMES[m - 1]}! Calendário sincronizado aos dias da semana.`);
+    }
+
+    // Modal para escolha detalhada de mês do calendário
+    function openMonthPickerModal() {
+      const modal = document.getElementById('monthPickerModal');
+      if (!modal) return;
+      modalSelectedYear = currentStatusConfig ? currentStatusConfig.year : 2026;
+      renderModalMonthCards();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMonthPickerModal() {
+      const modal = document.getElementById('monthPickerModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function setModalSelectedYear(yr) {
+      modalSelectedYear = yr;
+      const yearSel = document.getElementById('statusYearSelect');
+      if (yearSel) yearSel.value = yr;
+
+      [2026, 2027, 2028].forEach(y => {
+        const btn = document.getElementById(`modalYearBtn-${y}`);
+        if (btn) {
+          if (y === yr) {
+            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-dark-900 shadow';
+          } else {
+            btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-dark-700 text-slate-300 hover:text-white';
+          }
+        }
+      });
+
+      renderModalMonthCards();
+    }
+
+    function renderModalMonthCards() {
+      const grid = document.getElementById('modalMonthCardsGrid');
+      if (!grid) return;
+
+      const activeMonth = currentStatusConfig ? currentStatusConfig.month : 12;
+      const activeYear = modalSelectedYear || (currentStatusConfig ? currentStatusConfig.year : 2026);
+
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        const firstDay = new Date(activeYear, m - 1, 1);
+        const totalDays = new Date(activeYear, m, 0).getDate();
+        const lastDay = new Date(activeYear, m - 1, totalDays);
+        const firstDow = DOW_SHORT_NAMES[firstDay.getDay()];
+        const lastDow = DOW_SHORT_NAMES[lastDay.getDay()];
+        const isCurrent = (m === activeMonth && activeYear === (currentStatusConfig?.year || 2026));
+
+        html += `
+          <div onclick="selectStatusMonthDirect(${m}); closeMonthPickerModal();" class="p-3 rounded-xl border cursor-pointer transition flex flex-col justify-between ${
+            isCurrent
+              ? 'bg-amber-500/15 border-amber-500 shadow-md ring-1 ring-amber-400'
+              : 'bg-dark-900/80 border-dark-700 hover:border-amber-500/50 hover:bg-dark-700/60'
+          }">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-sm font-extrabold ${isCurrent ? 'text-amber-300' : 'text-white'}">${STATUS_MONTH_NAMES[m - 1]}</span>
+              ${isCurrent ? '<span class="text-xs text-amber-400 font-extrabold">✓ Atual</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-400 space-y-0.5">
+              <div>Total: <strong class="text-slate-200">${totalDays} dias</strong></div>
+              <div>Inicia: <strong class="text-emerald-400">${DOW_LONG_NAMES[firstDay.getDay()]} (${firstDow})</strong></div>
+              <div>Termina: <strong class="text-slate-300">${lastDow}</strong></div>
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    async function loadStatusCalendarData(targetYear, targetMonth) {
       const monthSel = document.getElementById('statusMonthSelect');
       const yearSel = document.getElementById('statusYearSelect');
       
       const now = new Date();
-      const year = yearSel ? parseInt(yearSel.value, 10) : now.getFullYear();
-      const month = monthSel ? parseInt(monthSel.value, 10) : 12;
+      const year = targetYear || (yearSel ? parseInt(yearSel.value, 10) : now.getFullYear());
+      // Prioriza targetMonth, depois monthSel, default para 12 (Dezembro)
+      const month = targetMonth || (monthSel && monthSel.value ? parseInt(monthSel.value, 10) : 12);
 
       try {
         const res = await fetch(`/api/status-calendar?year=${year}&month=${month}`);
@@ -4934,6 +5124,7 @@
       if (phraseInput) phraseInput.value = currentStatusConfig.titlePhrase || STATUS_PHRASE_PRESETS[0];
 
       renderStatusPoster();
+      renderMonthQuickButtons();
       adjustPosterResponsiveScale();
     }
 
@@ -4961,7 +5152,11 @@
     }
 
     function onStatusMonthYearChange() {
-      loadStatusCalendarData();
+      const monthSel = document.getElementById('statusMonthSelect');
+      const yearSel = document.getElementById('statusYearSelect');
+      const m = parseInt(monthSel.value, 10);
+      const y = parseInt(yearSel.value, 10);
+      loadStatusCalendarData(y, m);
     }
 
     function changeStatusMonth(delta) {
@@ -4980,7 +5175,7 @@
 
       monthSel.value = m;
       yearSel.value = y;
-      loadStatusCalendarData();
+      loadStatusCalendarData(y, m);
     }
 
     function onStatusThemeChange() {
@@ -5006,6 +5201,7 @@
       const subtitle = document.getElementById('posterSubtitleText');
       const daysGrid = document.getElementById('posterDaysGrid');
       const lblDays = document.getElementById('lblCurrentMonthDays');
+      const lblDetail = document.getElementById('lblCalendarTraditionalDetail');
 
       const { year, month, theme, titlePhrase, days } = currentStatusConfig;
 
@@ -5013,34 +5209,45 @@
       const bgImage = theme === 'classic' ? '/status-bg-classic.jpg' : '/status-bg-festive.jpg';
       card.style.backgroundImage = `url('${bgImage}')`;
 
-      // 2. Mês em destaque
+      // 2. Mês em destaque no banner metálico
       const monthNameUpper = STATUS_MONTH_NAMES[month - 1].toUpperCase();
       if (monthPill) monthPill.innerText = monthNameUpper;
 
       // 3. Subtítulo
       if (subtitle) subtitle.innerText = titlePhrase || 'Cuide de você e finalize o ano ainda mais linda! ♡';
 
-      // 4. Grade dos dias
+      // 4. Grade dos dias seguindo rigorosamente o calendário tradicional
+      const firstDay = new Date(year, month - 1, 1);
+      const firstDayIndex = firstDay.getDay(); // 0 = DOM, 1 = SEG, 2 = TER, 3 = QUA, 4 = QUI, 5 = SEX, 6 = SÁB
       const totalDays = new Date(year, month, 0).getDate();
-      const firstDayIndex = new Date(year, month - 1, 1).getDay(); // 0 = DOM, 1 = SEG...
+      const lastDay = new Date(year, month - 1, totalDays);
+      const lastDayIndex = lastDay.getDay();
+
       if (lblDays) lblDays.innerText = `${totalDays} dias`;
+
+      if (lblDetail) {
+        lblDetail.innerText = `${STATUS_MONTH_NAMES[month - 1]} de ${year}: ${totalDays} dias • Inicia em ${DOW_LONG_NAMES[firstDayIndex]} (${DOW_SHORT_NAMES[firstDayIndex]}) e finaliza em ${DOW_LONG_NAMES[lastDayIndex]} (${DOW_SHORT_NAMES[lastDayIndex]})`;
+      }
 
       let html = '';
 
-      // Células vazias antes do dia 1
+      // Células vazias correspondentes aos dias da semana antes do dia 1 do mês
       for (let i = 0; i < firstDayIndex; i++) {
         html += `
           <div style="background: rgba(255, 237, 222, 0.42); border: 1px solid rgba(220, 185, 145, 0.35); border-radius: 12px; min-height: 80px;"></div>
         `;
       }
 
-      // Células para cada dia
+      // Células para cada dia do mês
       for (let d = 1; d <= totalDays; d++) {
-        const st = (days && days[d]) ? days[d] : 'AVAILABLE_FULL';
+        const dow = new Date(year, month - 1, d).getDay();
+        const dowShort = DOW_SHORT_NAMES[dow];
+        const defaultStatus = (dow === 0 || dow === 1) ? 'OFF_DAY' : 'AVAILABLE_FULL';
+        const st = (days && days[d]) ? days[d] : defaultStatus;
 
         if (st === 'AVAILABLE_FULL') {
           html += `
-            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Disponível (Toque para alterar)" style="cursor: pointer; background: rgba(255, 246, 237, 0.88); border: 1px solid rgba(226, 194, 155, 0.75); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d} (${dowShort}): Disponível (Toque para alterar)" style="cursor: pointer; background: rgba(255, 246, 237, 0.88); border: 1px solid rgba(226, 194, 155, 0.75); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
               <span style="font-size: 19px; font-weight: 800; color: #3d230f; line-height: 1;">${d}</span>
               <span style="font-size: 11px; font-weight: 600; color: #422610; line-height: 1.1;">Disponível</span>
               <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #f7d070); color: #381a04; font-size: 11px; font-weight: 900; box-shadow: 0 2px 4px rgba(212, 175, 55, 0.35);">✓</span>
@@ -5048,7 +5255,7 @@
           `;
         } else if (st === 'AVAILABLE_MORNING') {
           html += `
-            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Disponível somente Manhã (Toque para alterar)" style="cursor: pointer; background: rgba(255, 248, 235, 0.92); border: 1px solid rgba(226, 194, 140, 0.8); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d} (${dowShort}): Disponível somente Manhã (Toque para alterar)" style="cursor: pointer; background: rgba(255, 248, 235, 0.92); border: 1px solid rgba(226, 194, 140, 0.8); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
               <span style="font-size: 19px; font-weight: 800; color: #3d230f; line-height: 1;">${d}</span>
               <span style="font-size: 10px; font-weight: 700; color: #78350f; line-height: 1.1; text-align: center;">Disp. Manhã</span>
               <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; font-size: 10px; font-weight: 900; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.35);">🌅</span>
@@ -5056,7 +5263,7 @@
           `;
         } else if (st === 'AVAILABLE_AFTERNOON') {
           html += `
-            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Disponível somente Tarde (Toque para alterar)" style="cursor: pointer; background: rgba(255, 248, 235, 0.92); border: 1px solid rgba(226, 194, 140, 0.8); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d} (${dowShort}): Disponível somente Tarde (Toque para alterar)" style="cursor: pointer; background: rgba(255, 248, 235, 0.92); border: 1px solid rgba(226, 194, 140, 0.8); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
               <span style="font-size: 19px; font-weight: 800; color: #3d230f; line-height: 1;">${d}</span>
               <span style="font-size: 10px; font-weight: 700; color: #78350f; line-height: 1.1; text-align: center;">Disp. Tarde</span>
               <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #ea580c, #f97316); color: #fff; font-size: 10px; font-weight: 900; box-shadow: 0 2px 4px rgba(234, 88, 12, 0.35);">🌇</span>
@@ -5064,7 +5271,7 @@
           `;
         } else if (st === 'OFF_DAY') {
           html += `
-            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Não trabalho (Toque para alterar)" style="cursor: pointer; background: rgba(255, 178, 192, 0.88); border: 1px solid rgba(244, 114, 134, 0.55); box-shadow: 0 2px 6px rgba(220, 100, 120, 0.15); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d} (${dowShort}): Não trabalho (Toque para alterar)" style="cursor: pointer; background: rgba(255, 178, 192, 0.88); border: 1px solid rgba(244, 114, 134, 0.55); box-shadow: 0 2px 6px rgba(220, 100, 120, 0.15); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
               <span style="font-size: 19px; font-weight: 800; color: #831843; line-height: 1;">${d}</span>
               <span style="display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #991b1b; font-weight: 900;">✕</span>
               <span style="font-size: 10px; font-weight: 600; color: #831843; line-height: 1.1; text-align: center;">Não trabalho</span>
@@ -5072,7 +5279,7 @@
           `;
         } else if (st === 'SOLD_OUT') {
           html += `
-            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Não Há Mais Vagas Disponíveis (Toque para alterar)" style="cursor: pointer; background: rgba(255, 170, 185, 0.90); border: 1px solid rgba(244, 114, 134, 0.6); box-shadow: 0 2px 6px rgba(220, 100, 120, 0.15); border-radius: 12px; min-height: 80px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d} (${dowShort}): Não Há Mais Vagas Disponíveis (Toque para alterar)" style="cursor: pointer; background: rgba(255, 170, 185, 0.90); border: 1px solid rgba(244, 114, 134, 0.6); box-shadow: 0 2px 6px rgba(220, 100, 120, 0.15); border-radius: 12px; min-height: 80px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
               <span style="font-size: 19px; font-weight: 800; color: #831843; line-height: 1;">${d}</span>
               <span style="font-size: 9px; font-weight: 900; color: #881337; line-height: 1.12; text-align: center; letter-spacing: -0.2px;">NÃO HÁ<br>VAGAS<br>DISPONÍVEIS</span>
             </div>
@@ -5080,7 +5287,7 @@
         }
       }
 
-      // Células vazias para completar a grade
+      // Células vazias para completar a última linha da semana
       const totalRendered = firstDayIndex + totalDays;
       const remainder = totalRendered % 7;
       if (remainder !== 0) {
