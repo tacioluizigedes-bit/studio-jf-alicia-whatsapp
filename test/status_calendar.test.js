@@ -84,4 +84,40 @@ describe('--- CALENDÁRIO DE STATUS DO WHATSAPP (DIVULGAÇÃO & STATUS) ---', ()
     assert.strictEqual(janConfig.theme, 'classic');
     assert.strictEqual(Object.keys(janConfig.days).length, 31);
   });
+
+  test('5. Sábado e dias de atendimento devem iniciar às 09:00 (08:00 e 08:30 removidos)', async () => {
+    const fs = require('fs');
+    const path = require('path');
+    const services = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../services.json'), 'utf8'));
+
+    const saturday = services.businessHours.find(b => b.dayOfWeek === 6);
+    assert.ok(saturday, 'Sábado deve estar cadastrado');
+    assert.strictEqual(saturday.open, '09:00', 'Sábado deve abrir às 09:00');
+
+    // Nenhum dia de atendimento deve iniciar antes das 09:00
+    services.businessHours.filter(b => b.isOpen).forEach(day => {
+      const [h] = day.open.split(':').map(Number);
+      assert.ok(h >= 9, `${day.dayName} não pode iniciar antes das 09:00 (atual: ${day.open})`);
+    });
+  });
+
+  test('6. A página de agendamento e assistente devem refletir abertura às 09:00', async () => {
+    const fs = require('fs');
+    const path = require('path');
+    const bookingHtml = fs.readFileSync(path.resolve(__dirname, '../src/views/booking.html'), 'utf8');
+
+    assert.ok(bookingHtml.includes('Sáb:</strong> 09:00 às 18:00'), 'booking.html deve mostrar Sáb: 09:00 às 18:00');
+    assert.ok(!bookingHtml.includes('Sáb:</strong> 08:00 às 18:00'), 'booking.html não deve conter Sáb: 08:00');
+  });
+
+  test('7. O painel deve conter suporte nativo para iOS (Web Share API, modal e instrução iPhone)', async () => {
+    const fs = require('fs');
+    const path = require('path');
+    const dashboardHtml = fs.readFileSync(path.resolve(__dirname, '../src/views/dashboard.html'), 'utf8');
+
+    assert.ok(dashboardHtml.includes('id="exportStatusModal"'), 'Deve conter o modal de exportação exportStatusModal');
+    assert.ok(dashboardHtml.includes('triggerWebShareModal'), 'Deve conter função para acionar Web Share no iOS');
+    assert.ok(dashboardHtml.includes('navigator.canShare'), 'Deve checar suporte a Web Share com arquivos');
+    assert.ok(dashboardHtml.includes('Salvar em Fotos'), 'Deve conter instrução clara para salvar fotos no iPhone');
+  });
 });

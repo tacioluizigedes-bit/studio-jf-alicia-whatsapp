@@ -227,7 +227,7 @@
 
       <!-- Informativo de Expediente -->
       <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 bg-[#1e293b]/60 border border-slate-800/80 rounded-xl px-3 py-2">
-        <span>🕒 <strong class="text-slate-300">Seg a Sex:</strong> 09:00 às 19:00 • <strong class="text-slate-300">Sáb:</strong> 08:00 às 18:00</span>
+        <span>🕒 <strong class="text-slate-300">Seg a Sex:</strong> 09:00 às 19:00 • <strong class="text-slate-300">Sáb:</strong> 09:00 às 18:00</span>
         <span class="text-slate-500 hidden sm:inline">Domingos fechado</span>
       </div>
 
@@ -843,7 +843,7 @@
             document.getElementById('closedStateTitle').textContent =
               parts.weekdayIndex === 0 ? 'Domingo — Estúdio Fechado' : 'Data Indisponível';
             document.getElementById('closedStateMessage').textContent =
-              data.message || 'O Studio JF Designer atende de Segunda a Sexta (09:00 às 19:00) e aos Sábados (08:00 às 18:00).';
+              data.message || 'O Studio JF Designer atende de Segunda a Sexta (09:00 às 19:00) e aos Sábados (09:00 às 18:00).';
             return;
           }
 

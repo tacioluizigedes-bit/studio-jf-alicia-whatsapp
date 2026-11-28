@@ -267,7 +267,7 @@
       </div>
 
       <!-- =================================================================== -->
-      <!-- VISÃO 1A: RÉGUA DE HORÁRIOS DO DIA (08:00 ÀS 20:30 — PRINT 4)       -->
+      <!-- VISÃO 1A: RÉGUA DE HORÁRIOS DO DIA (09:00 ÀS 20:30 — PRINT 4)       -->
       <!-- =================================================================== -->
       <div id="dailyTimelineSection" class="flex flex-col gap-2.5">
         <!-- Barra de Profissional + Resumo do Dia + Filtro -->
@@ -292,7 +292,7 @@
           <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-dark-800/90">
             <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
               <input type="checkbox" id="toggleShowFreeSlots" checked onchange="renderDailyTimeline()" class="w-3.5 h-3.5 accent-pink-500 rounded">
-              <span>Mostrar régua completa de 30 em 30 min (08:00 às 20:30)</span>
+              <span>Mostrar régua completa de 30 em 30 min (09:00 às 20:30)</span>
             </label>
             <button onclick="openQuickBookModal('BOOK', selectedDateKey)" class="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs shadow flex items-center gap-1 shrink-0 transition">
               <span>+ Agendar neste dia</span>
@@ -300,7 +300,7 @@
           </div>
         </div>
 
-        <!-- Lista Vertical de Slots de 30 em 30 min (08:00 às 20:30) -->
+        <!-- Lista Vertical de Slots de 30 em 30 min (09:00 às 20:30) -->
         <div id="dailyTimelineList" class="bg-[#161f2c] rounded-2xl border border-dark-600 divide-y divide-slate-700/60 overflow-hidden shadow-xl">
           <div class="p-8 text-center text-xs text-slate-400">
             Carregando régua de horários do dia...
@@ -836,7 +836,7 @@
               
               <!-- Logo JF Oficial Transparente -->
               <div style="display: flex; justify-content: center; margin-bottom: 0px;">
-                <img id="posterLogoImg" src="/logo-jf-transparent.png" alt="Studio JF" style="height: 120px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(184, 134, 11, 0.35));">
+                <img id="posterLogoImg" crossorigin="anonymous" src="/logo-jf-transparent.png" alt="Studio JF" style="height: 120px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(184, 134, 11, 0.35));">
               </div>
 
               <!-- "Agenda Aberta ♡" -->
@@ -1044,6 +1044,65 @@
 
       <div class="mt-4 pt-3 border-t border-dark-600 flex justify-end">
         <button type="button" onclick="closeMonthPickerModal()" class="px-4 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 text-slate-300 text-xs font-semibold">Fechar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORTAÇÃO & SALVAR NO IPHONE / WHATSAPP -->
+  <div id="exportStatusModal" onclick="if(event.target === this) closeExportStatusModal()" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bottom-sheet-enter bg-dark-800 border border-amber-500/35 rounded-2xl max-w-xl w-full p-4 sm:p-6 shadow-2xl relative my-auto max-h-[96vh] flex flex-col">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-dark-600 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center text-lg font-bold">
+            📸
+          </div>
+          <div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-amber-400 uppercase tracking-wider">Arte Gerada em Alta Resolução • Studio JF</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+              <span id="exportModalTitle">Flyer da Agenda</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Pronto para o Status</span>
+            </h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeExportStatusModal()" class="w-8 h-8 rounded-lg bg-dark-700 hover:bg-dark-600 text-slate-300 flex items-center justify-center text-sm font-bold">&times;</button>
+      </div>
+
+      <!-- Preview da Imagem Gerada (Aspecto 1:1) -->
+      <div class="relative w-full flex-1 min-h-[260px] sm:min-h-[340px] bg-dark-900/90 rounded-xl border border-dark-700 p-2 flex items-center justify-center overflow-hidden mb-3">
+        <img id="exportPreviewImg" src="" alt="Agenda Studio JF" class="max-h-[46vh] sm:max-h-[50vh] w-auto max-w-full object-contain rounded-lg shadow-2xl" />
+      </div>
+
+      <!-- Caixa de Instrução Especial para Usuários de iPhone (iOS) -->
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-3 text-left space-y-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 text-amber-300 font-extrabold text-xs">
+          <span>📱</span>
+          <span>Dica para salvar na Galeria de Fotos do iPhone (iOS):</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+          Toque em <strong class="text-amber-200">"Salvar no iPhone / Compartilhar"</strong> abaixo para abrir o menu oficial da Apple, ou pressione e <strong class="text-amber-200">segure o dedo na imagem</strong> por 1 segundo e escolha <strong class="text-white">"Salvar em Fotos"</strong>!
+        </p>
+      </div>
+
+      <!-- Grade de Botões de Ação -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+        <button type="button" id="btnModalShareIOS" onclick="triggerWebShareModal()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-dark-900 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
+          <span>📲</span>
+          <span>Salvar no iPhone / Compartilhar</span>
+        </button>
+        <button type="button" id="btnModalDownloadDirect" onclick="triggerDirectDownloadModal()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-pink-600/20 flex items-center justify-center gap-2 transition">
+          <span>💾</span>
+          <span>Baixar Arquivo PNG</span>
+        </button>
+        <button type="button" onclick="openPreviewInNewTab()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 active:scale-95 text-slate-200 border border-dark-600 font-bold text-xs flex items-center justify-center gap-2 transition">
+          <span>🔍</span>
+          <span>Abrir em Tela Cheia / Nova Aba</span>
+        </button>
+        <button type="button" onclick="closeExportStatusModal()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 text-slate-300 text-xs font-semibold flex items-center justify-center transition">
+          <span>Concluir</span>
+        </button>
       </div>
 
     </div>
@@ -2633,17 +2692,17 @@
         return;
       }
 
-      // Régua completa de 30 em 30 minutos das 08:00 às 20:30 (Print 4 MinhaAgenda inicia às 08:00)
+      // Régua completa de 30 em 30 minutos das 09:00 às 20:30 (Janaína inicia os atendimentos às 09:00)
       const renderedItemIds = new Set();
       const rowsHtml = [];
 
-      // Inclui qualquer item que comece antes das 08:00
-      parsedItems.filter(it => it.startMins < 8 * 60).forEach(it => {
+      // Inclui qualquer item que eventualmente comece antes das 09:00
+      parsedItems.filter(it => it.startMins < 9 * 60).forEach(it => {
         renderedItemIds.add(it.id);
         rowsHtml.push(renderTimelineItemCard(it));
       });
 
-      for (let slotMins = 8 * 60; slotMins <= 20 * 60 + 30; slotMins += 30) {
+      for (let slotMins = 9 * 60; slotMins <= 20 * 60 + 30; slotMins += 30) {
         const slotTimeStr = minutesToTimeStr(slotMins);
         const slotEndMins = slotMins + 30;
 
@@ -5417,44 +5476,184 @@
       }
     }
 
+    let currentExportData = null;
+
+    function openExportStatusModal(data) {
+      currentExportData = data;
+      const modal = document.getElementById('exportStatusModal');
+      const img = document.getElementById('exportPreviewImg');
+      const title = document.getElementById('exportModalTitle');
+      if (!modal) return;
+
+      if (img && data && data.dataUrl) {
+        img.src = data.dataUrl;
+      }
+      if (title && data && data.monthName) {
+        title.innerText = `Flyer da Agenda — ${data.monthName}`;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExportStatusModal() {
+      const modal = document.getElementById('exportStatusModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function triggerWebShareModal() {
+      if (!currentExportData) return;
+      const { file, monthName } = currentExportData;
+
+      if (navigator.canShare && file && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `Agenda Studio JF - ${monthName}`,
+            text: `Confira os dias disponíveis e garanta seu horário no Studio JF Designer! 💕`
+          });
+          showToast('✨ Imagem compartilhada com sucesso!');
+        } catch (shareErr) {
+          if (shareErr.name !== 'AbortError') {
+            console.warn('Erro no compartilhamento:', shareErr);
+          }
+        }
+      } else {
+        openPreviewInNewTab();
+        showToast('Toque e segure o dedo na imagem para Salvar em Fotos', 'info');
+      }
+    }
+
+    function triggerDirectDownloadModal() {
+      if (!currentExportData) return;
+      const link = document.createElement('a');
+      link.download = currentExportData.filename;
+      link.href = currentExportData.dataUrl;
+      link.click();
+      showToast('Download do arquivo PNG iniciado!');
+    }
+
+    function openPreviewInNewTab() {
+      if (!currentExportData) return;
+      const win = window.open();
+      if (win) {
+        win.document.write(`
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>${currentExportData.filename}</title>
+              <style>
+                body { margin: 0; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 12px; box-sizing: border-box; font-family: sans-serif; color: #f8fafc; text-align: center; }
+                img { max-width: 100%; max-height: 85vh; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+                p { margin-top: 14px; font-size: 13px; color: #fbbf24; font-weight: bold; }
+              </style>
+            </head>
+            <body>
+              <img src="${currentExportData.dataUrl}" alt="Flyer Studio JF">
+              <p>📱 No iPhone: Pressione e segure o dedo na imagem para Salvar em Fotos ou Compartilhar no WhatsApp</p>
+            </body>
+          </html>
+        `);
+      } else {
+        window.location.href = currentExportData.dataUrl;
+      }
+    }
+
     async function exportStatusCalendarImage() {
       const poster = document.getElementById('statusPosterCard');
+      const viewport = document.getElementById('statusPosterViewport');
       const btn = document.getElementById('btnExportStatusImage');
       const btnText = document.getElementById('btnExportStatusImageText');
       if (!poster) return;
 
       const prevTransform = poster.style.transform;
-      poster.style.transform = 'none';
+      const prevTransformOrigin = poster.style.transformOrigin;
+      const prevViewportHeight = viewport ? viewport.style.height : '';
+      const prevViewportOverflow = viewport ? viewport.style.overflow : '';
 
       btn.disabled = true;
       if (btnText) btnText.innerText = 'Renderizando HD...';
 
       try {
+        // Remove escala temporariamente e abre altura do viewport para captura limpa de 1024x1024
+        poster.style.transform = 'none';
+        if (viewport) {
+          viewport.style.height = '1024px';
+          viewport.style.overflow = 'visible';
+        }
+
         const canvas = await html2canvas(poster, {
           scale: 2,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: null,
-          logging: false,
+          width: 1024,
+          height: 1024,
+          windowWidth: 1024,
+          windowHeight: 1024,
           scrollX: 0,
-          scrollY: 0
+          scrollY: 0,
+          x: 0,
+          y: 0,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: '#ffffff',
+          imageTimeout: 15000,
+          logging: false
         });
 
         const monthName = STATUS_MONTH_NAMES[(currentStatusConfig?.month || 12) - 1];
         const year = currentStatusConfig?.year || 2026;
         const filename = `Studio-JF-Agenda-${monthName}-${year}.png`;
 
-        const link = document.createElement('a');
-        link.download = filename;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
+        const dataUrl = canvas.toDataURL('image/png');
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
 
-        showToast(`📸 Imagem da agenda de ${monthName} baixada com sucesso!`);
+        currentExportData = {
+          dataUrl,
+          blob,
+          file,
+          filename,
+          monthName
+        };
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        if (isIOS && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `Agenda Studio JF - ${monthName}`,
+              text: `Confira nossos dias disponíveis e garanta seu horário no Studio JF Designer! 💕`
+            });
+            showToast('✨ Imagem aberta para compartilhamento/salvar no iPhone!');
+          } catch (shareErr) {
+            console.log('Compartilhamento cancelado ou fechado no iOS');
+          }
+        } else if (!isIOS) {
+          // Download direto automático no computador / Android
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = dataUrl;
+          link.click();
+          showToast(`📸 Imagem da agenda de ${monthName} baixada com sucesso!`);
+        }
+
+        // Exibe o modal interativo com preview e opções
+        openExportStatusModal(currentExportData);
+
       } catch (err) {
         console.error('Erro ao exportar imagem do status:', err);
         showToast('Erro ao exportar imagem. Tente novamente.', 'error');
       } finally {
         poster.style.transform = prevTransform;
+        poster.style.transformOrigin = prevTransformOrigin;
+        if (viewport) {
+          viewport.style.height = prevViewportHeight;
+          viewport.style.overflow = prevViewportOverflow;
+        }
         btn.disabled = false;
         if (btnText) btnText.innerText = 'Baixar Imagem para o Status';
       }
@@ -5462,43 +5661,76 @@
 
     async function copyStatusCalendarImage() {
       const poster = document.getElementById('statusPosterCard');
+      const viewport = document.getElementById('statusPosterViewport');
       if (!poster) return;
+
       const prevTransform = poster.style.transform;
-      poster.style.transform = 'none';
+      const prevTransformOrigin = poster.style.transformOrigin;
+      const prevViewportHeight = viewport ? viewport.style.height : '';
+      const prevViewportOverflow = viewport ? viewport.style.overflow : '';
 
       try {
         showToast('Processando cópia em alta resolução...');
+
+        poster.style.transform = 'none';
+        if (viewport) {
+          viewport.style.height = '1024px';
+          viewport.style.overflow = 'visible';
+        }
+
         const canvas = await html2canvas(poster, {
           scale: 2,
+          width: 1024,
+          height: 1024,
+          windowWidth: 1024,
+          windowHeight: 1024,
+          scrollX: 0,
+          scrollY: 0,
+          x: 0,
+          y: 0,
           useCORS: true,
-          allowTaint: true,
-          backgroundColor: null,
+          allowTaint: false,
+          backgroundColor: '#ffffff',
+          imageTimeout: 15000,
           logging: false
         });
 
-        canvas.toBlob(async (blob) => {
-          if (!blob) {
-            showToast('Não foi possível gerar a imagem para cópia.', 'error');
-            return;
-          }
+        const monthName = STATUS_MONTH_NAMES[(currentStatusConfig?.month || 12) - 1];
+        const year = currentStatusConfig?.year || 2026;
+        const filename = `Studio-JF-Agenda-${monthName}-${year}.png`;
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
+
+        currentExportData = { dataUrl, blob, file, filename, monthName };
+
+        if (blob && navigator.clipboard && navigator.clipboard.write) {
           try {
             await navigator.clipboard.write([
               new ClipboardItem({ 'image/png': blob })
             ]);
             showToast('📋 Imagem copiada! Cole no WhatsApp Web (Ctrl + V).');
+            return;
           } catch (clipErr) {
-            const link = document.createElement('a');
-            link.download = `Studio-JF-Agenda.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-            showToast('Cópia direta bloqueada pelo navegador. Imagem baixada!', 'info');
+            console.warn('Clipboard write direto bloqueado pelo navegador:', clipErr);
           }
-        }, 'image/png');
+        }
+
+        // Abre o modal de opções se o clipboard direto não for suportado
+        openExportStatusModal(currentExportData);
+        showToast('Abra a imagem no modal para salvar ou compartilhar', 'info');
+
       } catch (err) {
         console.error('Erro ao copiar imagem:', err);
         showToast('Erro ao capturar imagem.', 'error');
       } finally {
         poster.style.transform = prevTransform;
+        poster.style.transformOrigin = prevTransformOrigin;
+        if (viewport) {
+          viewport.style.height = prevViewportHeight;
+          viewport.style.overflow = prevViewportOverflow;
+        }
       }
     }
 

@@ -1497,7 +1497,7 @@ export class AppointmentService {
   }) {
     const tz = SALON_CONFIG.timezone;
     const dStr = (input.date || input.dateStr || '').trim();
-    const startStr = input.fullDay ? '08:00' : input.startTime || input.startTimeStr || '09:00';
+    const startStr = input.fullDay ? '09:00' : input.startTime || input.startTimeStr || '09:00';
     const endStr = input.fullDay ? '22:00' : input.endTime || input.endTimeStr || '10:00';
 
     const startDt = DateTime.fromISO(`${dStr}T${startStr}`, { zone: tz });

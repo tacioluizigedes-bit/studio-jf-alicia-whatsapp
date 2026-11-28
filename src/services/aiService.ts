@@ -572,7 +572,7 @@ export class AIService {
     // ------------------------------------------------------------
     if (text.includes('horário') || text.includes('horario') || text.includes('dias') || text.includes('atendimento')) {
       return {
-        reply: `Nosso atendimento é de *segunda a sexta das 09:00 às 19:00* e aos *sábados das 08:00 às 18:00*. ✨\n\nQual dia e período (manhã ou tarde) você prefere para o seu atendimento? 💕`,
+        reply: `Nosso atendimento é de *segunda a sexta das 09:00 às 19:00* e aos *sábados das 09:00 às 18:00*. ✨\n\nQual dia e período (manhã ou tarde) você prefere para o seu atendimento? 💕`,
         isHandoverTriggered: false,
       };
     }

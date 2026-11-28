@@ -179,7 +179,7 @@ function resolveServiceDuration(serviceId?: string): { durationMinutes: number; 
  * GET /api/availability?date=YYYY-MM-DD&serviceId=XYZ
  *
  * Cruza em tempo real:
- * 1. Horário comercial (Seg-Sex 09:00-19:00 | Sáb 08:00-18:00 | Dom fechado)
+ * 1. Horário comercial (Seg-Sex 09:00-19:00 | Sáb 09:00-18:00 | Dom fechado)
  * 2. Agendamentos ativos (CONFIRMED e PRE_SCHEDULED com sinal válido)
  * 3. Bloqueios pessoais e folgas cadastrados pela Janaína (BlockedSlot)
  * 4. Bloqueio quinzenal fixo das terças-feiras (13:00 às 15:30)
@@ -242,9 +242,10 @@ availabilityRouter.get('/', async (req: Request, res: Response) => {
       });
     }
 
-    // Horário comercial padrão: Seg-Sex (09:00 às 19:00) | Sábados (08:00 às 18:00)
+    // Horário comercial padrão: Seg-Sex (09:00 às 19:00) | Sábados (09:00 às 18:00)
+    // Janaína não atende clientes às 08:00 e 08:30 da manhã.
     const isSaturday = weekday === 6;
-    const openHour = isSaturday ? 8 : 9;
+    const openHour = 9;
     const closeHour = isSaturday ? 18 : 19;
 
     const { durationMinutes, serviceName } = resolveServiceDuration(serviceId);

@@ -732,6 +732,8 @@ app.get([
   '/logo-jf.png', '/favicon.png', '/favicon.ico',
   '/logo-jf-transparent.png', '/status-bg-festive.jpg', '/status-bg-classic.jpg'
 ], (req: Request, res: Response) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   const filename = path.basename(req.path);
   const distFile = path.resolve(__dirname, 'views', filename);
   if (fs.existsSync(distFile)) {
