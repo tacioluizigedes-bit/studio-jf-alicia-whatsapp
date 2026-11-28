@@ -82,7 +82,7 @@
       "name": "Colocação Cílios Tufinhos de Seda Mega Volume",
       "category": "colocacao_cilios",
       "price": 70,
-      "durationMinutes": 90,
+      "durationMinutes": 60,
       "description": "Aplicação de tufinhos de seda com efeito mega volume (1h30min)."
     },
     {
@@ -105,7 +105,7 @@
       "id": "cilios_volume_egipcio",
       "name": "Colocação Cílios Volume Egípcio",
       "category": "colocacao_cilios",
-      "price": 105,
+      "price": 110,
       "durationMinutes": 90,
       "description": "Volume em W para preenchimento denso e estruturado (1h30min)."
     },
@@ -121,7 +121,7 @@
       "id": "cilios_mega_brasileiro",
       "name": "Colocação Cílios Mega Brasileiro",
       "category": "colocacao_cilios",
-      "price": 110,
+      "price": 120,
       "durationMinutes": 90,
       "description": "Super preenchimento tecnológico de alto impacto visual (1h30min)."
     },
@@ -129,7 +129,7 @@
       "id": "manut_cilios_tufinhos_light",
       "name": "Manutenção Cílios Tufinhos de Seda Light",
       "category": "manutencao_cilios",
-      "price": 40,
+      "price": 50,
       "durationMinutes": 90,
       "description": "Manutenção até 20 dias (R$ 40,00 - duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
     },
@@ -137,7 +137,7 @@
       "id": "manut_cilios_tufinhos_mega",
       "name": "Manutenção Cílios Tufinhos de Seda Mega Volume",
       "category": "manutencao_cilios",
-      "price": 45,
+      "price": 50,
       "durationMinutes": 90,
       "description": "Manutenção até 20 dias (R$ 45,00 - duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
     },
@@ -145,7 +145,7 @@
       "id": "manut_cilios_fio_a_fio_classico",
       "name": "Manutenção Cílios Fio a Fio Clássico",
       "category": "manutencao_cilios",
-      "price": 55,
+      "price": 60,
       "durationMinutes": 90,
       "description": "Manutenção até 20 dias (R$ 55,00 - duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
     },
@@ -154,7 +154,7 @@
       "name": "Manutenção Cílios Volume Brasileiro",
       "category": "manutencao_cilios",
       "price": 60,
-      "durationMinutes": 90,
+      "durationMinutes": 60,
       "description": "Manutenção até 20 dias (R$ 60,00 - duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
     },
     {
@@ -162,7 +162,7 @@
       "name": "Manutenção Cílios Volume Egípcio",
       "category": "manutencao_cilios",
       "price": 65,
-      "durationMinutes": 90,
+      "durationMinutes": 60,
       "description": "Manutenção até 20 dias (R$ 65,00 - duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
     },
     {
@@ -177,9 +177,9 @@
       "id": "manut_cilios_mega_brasileiro",
       "name": "Manutenção Cílios Mega Brasileiro",
       "category": "manutencao_cilios",
-      "price": 65,
+      "price": 70,
       "durationMinutes": 90,
-      "description": "Manutenção até 20 dias (R$ 65,00 - duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
+      "description": "Manutenção até 20 dias duração 1h30min). Acima de 20 dias tem taxa de +R$ 5,00."
     },
     {
       "id": "design_sobrancelha_simples",
@@ -187,7 +187,7 @@
       "category": "sobrancelhas",
       "price": 25,
       "durationMinutes": 30,
-      "description": "Mapeamento e alinhamento do olhar na pinça (30 min)."
+      "description": "Mapeamento e alinhamento do olhar na pinça, cera ou gilete .(30 min)."
     },
     {
       "id": "design_sobrancelha_henna",
@@ -199,15 +199,15 @@
     },
     {
       "id": "combo_henna_manut_cilios",
-      "name": "Combo Henna + Manutenção de Cílios",
+      "name": "Combo Henna + Manutenção de Cílios Brasileiro",
       "category": "sobrancelhas",
-      "price": 95,
+      "price": 100,
       "durationMinutes": 120,
       "description": "Design com Henna + Manutenção de Cílios (2h00min)."
     },
     {
       "id": "combo_manut_cilios_design_sobrancelha",
-      "name": "Combo Manutenção de Cílios + Design de Sobrancelha",
+      "name": "Combo Manutenção de Cílios Tufinhos + Design de Sobrancelha",
       "category": "sobrancelhas",
       "price": 85,
       "durationMinutes": 120,
@@ -233,7 +233,7 @@
       "id": "combo_dep_buco_axila_meia_perna",
       "name": "Combo Depilação: Buço + Axila + Meia Perna",
       "category": "combos_depilacao",
-      "price": 55,
+      "price": 75,
       "durationMinutes": 75,
       "description": "Depilação de buço, axila e 1/2 perna."
     },
@@ -241,7 +241,7 @@
       "id": "combo_dep_buco_axila_perna_completa",
       "name": "Combo Depilação: Buço + Axila + Perna Completa",
       "category": "combos_depilacao",
-      "price": 60,
+      "price": 80,
       "durationMinutes": 90,
       "description": "Depilação de buço, axila e perna inteira."
     },
@@ -249,7 +249,7 @@
       "id": "combo_dep_buco_axila_virilha_total",
       "name": "Combo Depilação: Buço + Axila + Virilha Total",
       "category": "combos_depilacao",
-      "price": 70,
+      "price": 85,
       "durationMinutes": 90,
       "description": "Depilação de buço, axila e virilha total."
     },
@@ -257,7 +257,7 @@
       "id": "combo_dep_buco_axila_virilha_meia_perna",
       "name": "Combo Depilação: Buço + Axila + Virilha Completa + 1/2 Perna",
       "category": "combos_depilacao",
-      "price": 85,
+      "price": 95,
       "durationMinutes": 90,
       "description": "Buço, axila, virilha completa e meia perna."
     },
@@ -319,11 +319,11 @@
     },
     {
       "id": "dep_virilha_simples",
-      "name": "Depilação Virilha Simples",
+      "name": "Depilação Virilha completa",
       "category": "depilacao_unitaria",
-      "price": 45,
+      "price": 50,
       "durationMinutes": 45,
-      "description": "Depilação de virilha simples (biquíni)."
+      "description": "Depilação de virilha"
     },
     {
       "id": "dep_perna_inteira",
@@ -335,11 +335,11 @@
     },
     {
       "id": "dep_virilha_total",
-      "name": "Depilação Virilha Total",
+      "name": "Depilação Virilha + axila",
       "category": "depilacao_unitaria",
       "price": 60,
       "durationMinutes": 60,
-      "description": "Depilação de virilha total."
+      "description": "Depilação de virilha total + axila"
     },
     {
       "id": "limpeza_de_pele",
@@ -347,7 +347,37 @@
       "category": "estetica_facial",
       "price": 120,
       "durationMinutes": 60,
-      "description": "Higienização profunda, esfoliação, extração e hidratação."
+      "description": "Higienização profunda, esfoliação, extração e hidratação.",
+      "originalPrice": 120,
+      "isPromotional": true,
+      "badge": "70"
+    },
+    {
+      "id": "srv_brown_lamination_5333",
+      "name": "Brown Lamination",
+      "category": "colocacao_cilios",
+      "price": 85,
+      "durationMinutes": 60,
+      "description": "Brown Lamination realizado com excelência no Studio JF Designer (1h).",
+      "badge": "Pode incluir henna ou somente o design"
+    },
+    {
+      "id": "srv_combo_henna_manutencao_de_cilios_3067",
+      "name": "Combo: henna + manutenção de cílios volume egípcio",
+      "category": "colocacao_cilios",
+      "price": 110,
+      "durationMinutes": 90,
+      "description": "Combo: henna + manutenção de cílios volume egípcio realizado com excelência no Studio JF Designer (1h30).",
+      "badge": "✨ Novo"
+    },
+    {
+      "id": "srv_design_com_henna_buco_5701",
+      "name": "Design com henna + buço",
+      "category": "colocacao_cilios",
+      "price": 40,
+      "durationMinutes": 60,
+      "description": "Design com henna + buço realizado com excelência no Studio JF Designer (1h).",
+      "badge": "✨ Novo"
     }
   ]
 }

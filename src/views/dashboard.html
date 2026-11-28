@@ -38,9 +38,15 @@
     }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,700&family=Cinzel:wght@600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .font-script { font-family: 'Great Vibes', cursive !important; }
+    .font-display { font-family: 'Playfair Display', serif !important; }
+    .font-cinzel { font-family: 'Cinzel', serif !important; }
+    .font-montserrat { font-family: 'Montserrat', sans-serif !important; }
     html, body { max-width: 100vw; overflow-x: hidden; }
     @keyframes pulse-fast {
       0%, 100% { opacity: 1; }
@@ -196,6 +202,10 @@
       <button id="tabBtnConnection" onclick="switchDashboardTab('CONNECTION')" class="top-tab-btn flex-1 min-h-[44px] px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-dark-700/70 text-slate-300 hover:text-white hover:bg-dark-700 whitespace-nowrap">
         <span>🔑</span>
         <span>Conexão 24/7</span>
+      </button>
+      <button id="tabBtnStatusCalendar" onclick="switchDashboardTab('STATUS_CALENDAR')" class="top-tab-btn flex-1 min-h-[44px] px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-dark-700/70 text-slate-300 hover:text-white hover:bg-dark-700 whitespace-nowrap">
+        <span>✨</span>
+        <span>Status WhatsApp</span>
       </button>
     </div>
 
@@ -671,9 +681,317 @@
 
     </div>
 
+    <!-- ======================================================================= -->
+    <!-- ABA 6: CALENDÁRIO DE STATUS WHATSAPP (FLYER PARA STATUS & INSTAGRAM)   -->
+    <!-- ======================================================================= -->
+    <div id="tabContentStatusCalendar" class="hidden flex-col gap-4 sm:gap-6">
+
+      <!-- 1. PAINEL DE CONTROLE E CONFIGURAÇÃO DA JANAÍNA -->
+      <div class="bg-gradient-to-r from-dark-800 via-dark-800 to-amber-950/30 p-4 sm:p-6 rounded-2xl border border-amber-500/25 shadow-lg flex flex-col gap-4">
+        
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span>✨ Gerador Oficial de Status Studio JF</span>
+            </div>
+            <h2 class="text-base sm:text-xl font-extrabold text-white flex items-center gap-2">
+              <span>Calendário para Status do WhatsApp</span>
+              <span class="text-xs px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-300 border border-pink-500/30 font-normal">HD 1024x1024</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+              Configure os dias disponíveis e folgas do mês para a <strong>Janaína Ferreira</strong>. Toque em qualquer dia no calendário para mudar o status. Ao finalizar, baixe a imagem em altíssima resolução para postar no <strong>Status do WhatsApp</strong> e Instagram!
+            </p>
+          </div>
+
+          <!-- BOTÕES DE EXPORTAÇÃO HD -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto shrink-0">
+            <button id="btnExportStatusImage" onclick="exportStatusCalendarImage()" class="w-full sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-dark-900 font-extrabold text-xs sm:text-sm shadow-xl shadow-amber-500/25 transition flex items-center justify-center gap-2">
+              <span class="text-lg leading-none">📸</span>
+              <span id="btnExportStatusImageText">Baixar Imagem para o Status</span>
+            </button>
+            <button onclick="copyStatusCalendarImage()" class="w-full sm:w-auto min-h-[46px] px-4 py-2.5 rounded-xl bg-dark-700 hover:bg-dark-600 active:scale-95 text-slate-200 border border-dark-600 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <span class="text-base leading-none">📋</span>
+              <span>Copiar Imagem</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BARRA DE AJUSTES: MÊS, ANO, TEMA, FRASE E ATALHOS -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-dark-700">
+          
+          <!-- Seletor de Mês e Ano -->
+          <div class="md:col-span-4 bg-dark-900/60 p-3 rounded-xl border border-dark-700 flex flex-col gap-2">
+            <label class="text-[11px] font-bold text-amber-300 flex items-center justify-between">
+              <span>🗓️ Período do Calendário</span>
+              <span id="lblCurrentMonthDays" class="text-slate-400 font-normal text-[10px]">31 dias</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeStatusMonth(-1)" title="Mês Anterior" class="h-10 w-10 shrink-0 rounded-lg bg-dark-700 hover:bg-dark-600 text-slate-200 font-bold flex items-center justify-center text-sm border border-dark-600">◀</button>
+              <select id="statusMonthSelect" onchange="onStatusMonthYearChange()" class="flex-1 h-10 bg-dark-700 border border-dark-600 rounded-lg px-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                <option value="1">Janeiro (01)</option>
+                <option value="2">Fevereiro (02)</option>
+                <option value="3">Março (03)</option>
+                <option value="4">Abril (04)</option>
+                <option value="5">Maio (05)</option>
+                <option value="6">Junho (06)</option>
+                <option value="7">Julho (07)</option>
+                <option value="8">Agosto (08)</option>
+                <option value="9">Setembro (09)</option>
+                <option value="10">Outubro (10)</option>
+                <option value="11">Novembro (11)</option>
+                <option value="12">Dezembro (12)</option>
+              </select>
+              <select id="statusYearSelect" onchange="onStatusMonthYearChange()" class="w-24 h-10 bg-dark-700 border border-dark-600 rounded-lg px-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+                <option value="2028">2028</option>
+              </select>
+              <button type="button" onclick="changeStatusMonth(1)" title="Próximo Mês" class="h-10 w-10 shrink-0 rounded-lg bg-dark-700 hover:bg-dark-600 text-slate-200 font-bold flex items-center justify-center text-sm border border-dark-600">▶</button>
+            </div>
+          </div>
+
+          <!-- Seletor de Tema Visual -->
+          <div class="md:col-span-3 bg-dark-900/60 p-3 rounded-xl border border-dark-700 flex flex-col gap-2">
+            <label class="text-[11px] font-bold text-amber-300">🎨 Estilo do Flyer</label>
+            <select id="statusThemeSelect" onchange="onStatusThemeChange()" class="h-10 bg-dark-700 border border-dark-600 rounded-lg px-3 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-amber-400">
+              <option value="festive">🎄 Natal & Fim de Ano (Com Enfeites)</option>
+              <option value="classic">✨ Luxo Clássico Dourado (Ano Todo)</option>
+            </select>
+          </div>
+
+          <!-- Frase Subtítulo Customizada -->
+          <div class="md:col-span-5 bg-dark-900/60 p-3 rounded-xl border border-dark-700 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold text-amber-300">💬 Frase de Destaque</label>
+              <button type="button" onclick="cycleStatusPhrasePreset()" class="text-[10px] text-pink-400 hover:underline">Sugerir Frase ⟳</button>
+            </div>
+            <input type="text" id="statusTitlePhraseInput" oninput="updateStatusPosterLive()" value="Cuide de você e finalize o ano ainda mais linda! ♡" placeholder="Digite uma frase charmosa..." class="h-10 bg-dark-700 border border-dark-600 rounded-lg px-3 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400">
+          </div>
+
+        </div>
+
+        <!-- BARRA DE AÇÕES RÁPIDAS (PRODUTIVIDADE) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-400 mr-1">Atalhos rápidos:</span>
+            <button type="button" onclick="applyBatchStatus('SUNDAYS', 'OFF_DAY')" class="px-2.5 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs text-rose-300 border border-rose-500/30 transition">
+              🚫 Folga nos Domingos
+            </button>
+            <button type="button" onclick="applyBatchStatus('MONDAYS', 'OFF_DAY')" class="px-2.5 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs text-rose-300 border border-rose-500/30 transition">
+              🚫 Folga nas Segundas
+            </button>
+            <button type="button" onclick="applyBatchStatus('WEEKDAYS', 'AVAILABLE_FULL')" class="px-2.5 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs text-emerald-300 border border-emerald-500/30 transition">
+              ✅ Terça a Sáb: Disponível
+            </button>
+            <button type="button" onclick="syncStatusCalendarWithRealBookings()" class="px-2.5 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs text-amber-300 border border-amber-500/30 transition flex items-center gap-1">
+              <span>🔄 Puxar da Agenda Real</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="saveStatusCalendarToServer()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5">
+            <span>💾 Salvar Alterações</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- 2. PRÉVIA INTERATIVA DO CALENDÁRIO / FLYER PARA O WHATSAPP -->
+      <div class="bg-dark-900 p-2 sm:p-6 rounded-2xl border border-dark-700 shadow-2xl flex flex-col items-center overflow-hidden">
+        
+        <!-- Instrução de Interatividade -->
+        <div class="w-full max-w-4xl flex items-center justify-between mb-3 text-xs text-slate-400 px-1">
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>💡 <strong>Toque ou clique em qualquer dia</strong> do calendário abaixo para alterar seu status.</span>
+          </span>
+          <span class="hidden sm:inline text-amber-400 font-semibold">Tamanho Oficial: 1024x1024 (HD)</span>
+        </div>
+
+        <!-- CONTAINER ESCALÁVEL DO FLYER (Permite zoom/escala suave em celulares sem distorcer o layout de 1024px) -->
+        <div id="statusPosterViewport" class="w-full flex justify-center overflow-x-auto py-2">
+          
+          <!-- O CARD DO FLYER DE 1024x1024 PARA EXPORTAÇÃO -->
+          <div id="statusPosterCard" style="width: 1024px; min-width: 1024px; height: 1024px; min-height: 1024px; position: relative; background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 16px; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.7); overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif;">
+            
+            <!-- ÁREA DO CABEÇALHO (LOGO, AGENDA ABERTA, MÊS METÁLICO E FRASE) -->
+            <div style="position: absolute; top: 10px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 10; pointer-events: none;">
+              
+              <!-- Logo JF Oficial Transparente -->
+              <div style="display: flex; justify-content: center; margin-bottom: 0px;">
+                <img id="posterLogoImg" src="/logo-jf-transparent.png" alt="Studio JF" style="height: 120px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(184, 134, 11, 0.35));">
+              </div>
+
+              <!-- "Agenda Aberta ♡" -->
+              <div class="font-script" style="font-size: 60px; line-height: 1; color: #4a280e; margin-top: -6px; margin-bottom: 6px; text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(184, 134, 11, 0.4);">
+                Agenda Aberta ♡
+              </div>
+
+              <!-- Faixa / Placa Metálica do Mês Selecionado -->
+              <div style="display: flex; justify-content: center; margin-bottom: 6px;">
+                <div id="posterMonthPill" class="font-cinzel" style="min-width: 370px; padding: 6px 24px; border-radius: 9999px; background: linear-gradient(135deg, #a6701b 0%, #f7cf57 25%, #fff9d2 50%, #e0ab32 75%, #88540c 100%); border: 1.5px solid #ffe885; box-shadow: 0 6px 18px rgba(166, 112, 27, 0.4), inset 0 1px 3px rgba(255, 255, 255, 0.8); display: inline-flex; align-items: center; justify-content: center; gap: 12px; color: #381a04; font-weight: 800; font-size: 26px; letter-spacing: 4px; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);">
+                  <span style="font-size: 18px; color: #693b04;">✦</span>
+                  <span id="posterMonthNameText">DEZEMBRO</span>
+                  <span style="font-size: 18px; color: #693b04;">✦</span>
+                </div>
+              </div>
+
+              <!-- Subtítulo / Frase Carinhosa -->
+              <div id="posterSubtitleText" class="font-display" style="font-size: 18px; font-style: italic; font-weight: 600; color: #4e2a10; max-width: 680px; margin: 0 auto; line-height: 1.25; text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);">
+                Cuide de você e finalize o ano ainda mais linda! ♡
+              </div>
+
+            </div>
+
+            <!-- GRADE DO CALENDÁRIO (CABEÇALHOS DOS DIAS DA SEMANA + DIAS DO MÊS) -->
+            <div style="position: absolute; top: 365px; left: 55px; right: 55px; z-index: 10;">
+              
+              <!-- Linha dos dias da semana (DOM, SEG, TER, QUA, QUI, SEX, SÁB) -->
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 9px; margin-bottom: 8px;">
+                <div style="background: rgba(255, 237, 222, 0.88); border: 1px solid rgba(220, 185, 145, 0.7); backdrop-filter: blur(4px); border-radius: 12px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 14px; color: #6b3711; letter-spacing: 1px;">DOM</div>
+                <div style="background: rgba(255, 237, 222, 0.88); border: 1px solid rgba(220, 185, 145, 0.7); backdrop-filter: blur(4px); border-radius: 12px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 14px; color: #6b3711; letter-spacing: 1px;">SEG</div>
+                <div style="background: rgba(255, 237, 222, 0.88); border: 1px solid rgba(220, 185, 145, 0.7); backdrop-filter: blur(4px); border-radius: 12px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 14px; color: #6b3711; letter-spacing: 1px;">TER</div>
+                <div style="background: rgba(255, 237, 222, 0.88); border: 1px solid rgba(220, 185, 145, 0.7); backdrop-filter: blur(4px); border-radius: 12px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 14px; color: #6b3711; letter-spacing: 1px;">QUA</div>
+                <div style="background: rgba(255, 237, 222, 0.88); border: 1px solid rgba(220, 185, 145, 0.7); backdrop-filter: blur(4px); border-radius: 12px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 14px; color: #6b3711; letter-spacing: 1px;">QUI</div>
+                <div style="background: rgba(255, 237, 222, 0.88); border: 1px solid rgba(220, 185, 145, 0.7); backdrop-filter: blur(4px); border-radius: 12px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 14px; color: #6b3711; letter-spacing: 1px;">SEX</div>
+                <div style="background: rgba(255, 237, 222, 0.88); border: 1px solid rgba(220, 185, 145, 0.7); backdrop-filter: blur(4px); border-radius: 12px; padding: 7px 0; text-align: center; font-weight: 800; font-size: 14px; color: #6b3711; letter-spacing: 1px;">SÁB</div>
+              </div>
+
+              <!-- Grade dos Dias (5 ou 6 linhas de 7 colunas) -->
+              <div id="posterDaysGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 9px;">
+                <!-- Preenchido via JavaScript -->
+              </div>
+
+            </div>
+
+            <!-- LEGENDA DO CALENDÁRIO -->
+            <div style="position: absolute; bottom: 84px; left: 0; right: 0; display: flex; justify-content: center; z-index: 10;">
+              <div style="display: inline-flex; align-items: center; gap: 20px; padding: 7px 24px; border-radius: 9999px; background: rgba(255, 245, 235, 0.88); border: 1px solid rgba(220, 185, 145, 0.75); backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(180, 140, 100, 0.15);">
+                <div style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #46270e;">
+                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #f7d070); color: #381a04; font-size: 12px; font-weight: 900; box-shadow: 0 2px 5px rgba(212, 175, 55, 0.4);">✓</span>
+                  <span>Dias disponíveis</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #831843;">
+                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #fca5a5; color: #991b1b; font-size: 11px; font-weight: 900; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.3);">✕</span>
+                  <span>Não trabalharei</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RODAPÉ DO FLYER (RELÓGIO & BOTÃO WHATSAPP) -->
+            <div style="position: absolute; bottom: 18px; left: 55px; right: 55px; display: flex; align-items: center; justify-content: space-between; z-index: 10;">
+              
+              <!-- Relógio + Aviso de Antecedência -->
+              <div style="display: flex; align-items: center; gap: 10px; max-width: 480px;">
+                <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 237, 222, 0.9); border: 1.5px solid rgba(212, 175, 55, 0.6); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(180, 140, 100, 0.2);">
+                  ⏱️
+                </div>
+                <div style="font-size: 14px; font-weight: 600; color: #46270e; line-height: 1.25; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);">
+                  Não deixe para última hora,<br>pois a agenda é limitada!
+                </div>
+              </div>
+
+              <!-- Botão Dourado de WhatsApp -->
+              <div style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 28px; border-radius: 9999px; background: linear-gradient(135deg, #a6701b 0%, #f7cf57 30%, #fff7be 50%, #e0ab32 70%, #88540c 100%); border: 1.5px solid #ffe885; box-shadow: 0 6px 18px rgba(166, 112, 27, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.7); color: #381a04; font-weight: 800; font-size: 16px; cursor: default; letter-spacing: 0.5px;">
+                <span style="font-size: 20px;">💬</span>
+                <span id="posterCtaText">Reserve já seu horário!</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
   </main>
 
-  <!-- 5. MODAIS (BOTTOM SHEET NO MOBILE / MODAL CENTRAL NO DESKTOP) -->
+  <!-- MODAL: SELEÇÃO DE STATUS DO DIA (1-CLIQUE PARA A JANAÍNA) -->
+  <div id="dayStatusModal" onclick="if(event.target === this) closeDayStatusModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bottom-sheet-enter bg-dark-800 border border-dark-600 rounded-2xl max-w-md w-full p-5 shadow-2xl relative">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-dark-600">
+        <div>
+          <span class="text-[11px] font-bold text-amber-400">Janaína Ferreira — Studio JF</span>
+          <h3 id="dayStatusModalTitle" class="text-base font-extrabold text-white">Alterar Status do Dia</h3>
+        </div>
+        <button type="button" onclick="closeDayStatusModal()" class="w-8 h-8 rounded-lg bg-dark-700 hover:bg-dark-600 text-slate-300 flex items-center justify-center text-sm font-bold">&times;</button>
+      </div>
+
+      <!-- 5 Opções de Status Selecionáveis Conforme Solicitado -->
+      <div class="flex flex-col gap-2.5">
+        
+        <!-- 1. Disponível (para o dia todo) -->
+        <button type="button" onclick="selectDayStatusChoice('AVAILABLE_FULL')" class="w-full p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 active:scale-[0.98] transition flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-amber-500 text-dark-900 font-extrabold flex items-center justify-center text-sm shadow">✓</span>
+            <div>
+              <div class="text-sm font-bold text-white group-hover:text-amber-300">Disponível (para o dia todo)</div>
+              <div class="text-[11px] text-slate-400">Atendimento normal manhã e tarde</div>
+            </div>
+          </div>
+          <span class="text-xs text-amber-400 font-semibold">Selecionar</span>
+        </button>
+
+        <!-- 2. Disponível somente Manhã -->
+        <button type="button" onclick="selectDayStatusChoice('AVAILABLE_MORNING')" class="w-full p-3.5 rounded-xl border border-yellow-500/30 bg-yellow-500/10 hover:bg-yellow-500/20 active:scale-[0.98] transition flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-yellow-500 text-dark-900 font-extrabold flex items-center justify-center text-base shadow">🌅</span>
+            <div>
+              <div class="text-sm font-bold text-white group-hover:text-yellow-300">Disponível somente Manhã</div>
+              <div class="text-[11px] text-slate-400">Vagas abertas apenas no período matutino</div>
+            </div>
+          </div>
+          <span class="text-xs text-yellow-400 font-semibold">Selecionar</span>
+        </button>
+
+        <!-- 3. Disponível somente a tarde -->
+        <button type="button" onclick="selectDayStatusChoice('AVAILABLE_AFTERNOON')" class="w-full p-3.5 rounded-xl border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 active:scale-[0.98] transition flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-orange-500 text-dark-900 font-extrabold flex items-center justify-center text-base shadow">🌇</span>
+            <div>
+              <div class="text-sm font-bold text-white group-hover:text-orange-300">Disponível somente a tarde</div>
+              <div class="text-[11px] text-slate-400">Vagas abertas apenas no período vespertino</div>
+            </div>
+          </div>
+          <span class="text-xs text-orange-400 font-semibold">Selecionar</span>
+        </button>
+
+        <!-- 4. Não trabalho -->
+        <button type="button" onclick="selectDayStatusChoice('OFF_DAY')" class="w-full p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 active:scale-[0.98] transition flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-rose-500 text-white font-extrabold flex items-center justify-center text-sm shadow">✕</span>
+            <div>
+              <div class="text-sm font-bold text-white group-hover:text-rose-300">Não trabalho</div>
+              <div class="text-[11px] text-slate-400">Dia de folga ou estúdio fechado</div>
+            </div>
+          </div>
+          <span class="text-xs text-rose-400 font-semibold">Selecionar</span>
+        </button>
+
+        <!-- 5. Não Há Mais Vagas Disponíveis -->
+        <button type="button" onclick="selectDayStatusChoice('SOLD_OUT')" class="w-full p-3.5 rounded-xl border border-pink-500/40 bg-pink-500/15 hover:bg-pink-500/25 active:scale-[0.98] transition flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-pink-600 text-white font-extrabold flex items-center justify-center text-sm shadow">🚫</span>
+            <div>
+              <div class="text-sm font-bold text-white group-hover:text-pink-300">Não Há Mais Vagas Disponíveis</div>
+              <div class="text-[11px] text-slate-400">Agenda 100% esgotada / lotada neste dia</div>
+            </div>
+          </div>
+          <span class="text-xs text-pink-400 font-semibold">Selecionar</span>
+        </button>
+
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-dark-600 flex justify-end">
+        <button type="button" onclick="closeDayStatusModal()" class="px-4 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 text-slate-300 text-xs font-semibold">Fechar</button>
+      </div>
+
+    </div>
+  </div>
 
   <!-- MODAL: ADICIONAR NOVO PROCEDIMENTO -->
   <div id="newServiceModal" onclick="if(event.target === this) closeNewServiceModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1475,26 +1793,30 @@
   </button>
 
   <!-- BARRA DE NAVEGAÇÃO INFERIOR ESTILO APP NATIVO (BOTTOM TAB BAR — MOBILE) -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-dark-800/95 backdrop-blur-md border-t border-dark-600 px-1 py-1.5 grid grid-cols-5 gap-1">
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-dark-800/95 backdrop-blur-md border-t border-dark-600 px-1 py-1.5 grid grid-cols-6 gap-0.5">
     <button id="mobTab-APPOINTMENTS" onclick="switchDashboardTab('APPOINTMENTS')" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-pink-400 font-bold">
       <span class="text-base leading-none">📅</span>
-      <span class="text-[10px] mt-1">Agenda</span>
+      <span class="text-[9px] mt-0.5">Agenda</span>
     </button>
     <button id="mobTab-CLIENTS" onclick="switchDashboardTab('CLIENTS')" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
       <span class="text-base leading-none">👥</span>
-      <span class="text-[10px] mt-1">Clientes</span>
+      <span class="text-[9px] mt-0.5">Clientes</span>
     </button>
     <button id="mobTab-FINANCE" onclick="switchDashboardTab('FINANCE')" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
       <span class="text-base leading-none">💰</span>
-      <span class="text-[10px] mt-1">Caixa</span>
+      <span class="text-[9px] mt-0.5">Caixa</span>
     </button>
     <button id="mobTab-CATALOG" onclick="switchDashboardTab('CATALOG')" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
       <span class="text-base leading-none">💅</span>
-      <span class="text-[10px] mt-1">Serviços</span>
+      <span class="text-[9px] mt-0.5">Serviços</span>
     </button>
     <button id="mobTab-CONNECTION" onclick="switchDashboardTab('CONNECTION')" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
       <span class="text-base leading-none">🔑</span>
-      <span class="text-[10px] mt-1">Conexão</span>
+      <span class="text-[9px] mt-0.5">Conexão</span>
+    </button>
+    <button id="mobTab-STATUS_CALENDAR" onclick="switchDashboardTab('STATUS_CALENDAR')" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium">
+      <span class="text-base leading-none">✨</span>
+      <span class="text-[9px] mt-0.5">Status</span>
     </button>
   </nav>
 
@@ -1541,7 +1863,8 @@
         CLIENTS: { content: 'tabContentClients', topBtn: 'tabBtnClients', mobBtn: 'mobTab-CLIENTS' },
         FINANCE: { content: 'tabContentFinance', topBtn: 'tabBtnFinance', mobBtn: 'mobTab-FINANCE' },
         CATALOG: { content: 'tabContentCatalog', topBtn: 'tabBtnCatalog', mobBtn: 'mobTab-CATALOG' },
-        CONNECTION: { content: 'tabContentConnection', topBtn: 'tabBtnConnection', mobBtn: 'mobTab-CONNECTION' }
+        CONNECTION: { content: 'tabContentConnection', topBtn: 'tabBtnConnection', mobBtn: 'mobTab-CONNECTION' },
+        STATUS_CALENDAR: { content: 'tabContentStatusCalendar', topBtn: 'tabBtnStatusCalendar', mobBtn: 'mobTab-STATUS_CALENDAR' }
       };
 
       Object.keys(tabMap).forEach(key => {
@@ -1582,6 +1905,8 @@
         fetchDashboardData();
       } else if (tab === 'CONNECTION') {
         fetchConnectionStatus();
+      } else if (tab === 'STATUS_CALENDAR') {
+        loadStatusCalendarData();
       } else {
         fetchDashboardData();
       }
@@ -4549,6 +4874,443 @@
         btn.innerHTML = `<span>📥 Importar Selecionados para o CRM</span>`;
       }
     }
+
+    // =========================================================================
+    // CALENDÁRIO DE STATUS DO WHATSAPP (DIVULGAÇÃO & POSTAGEM NO STATUS)
+    // =========================================================================
+    let currentStatusConfig = null;
+    let selectedEditingDay = null;
+    const STATUS_MONTH_NAMES = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+
+    const STATUS_PHRASE_PRESETS = [
+      'Cuide de você e finalize o ano ainda mais linda! ♡',
+      'Realce o seu olhar e sinta-se ainda mais maravilhosa! ♡',
+      'Garanta seu horário e comece o mês impecável! ♡',
+      'Cílios perfeitos para momentos inesquecíveis! ♡',
+      'Sua beleza merece esse cuidado especial! ♡',
+      'Realce sua autoestima com Studio JF Lash e Designer! ♡'
+    ];
+    let phrasePresetIndex = 0;
+
+    function cycleStatusPhrasePreset() {
+      phrasePresetIndex = (phrasePresetIndex + 1) % STATUS_PHRASE_PRESETS.length;
+      const input = document.getElementById('statusTitlePhraseInput');
+      if (input) {
+        input.value = STATUS_PHRASE_PRESETS[phrasePresetIndex];
+        updateStatusPosterLive();
+      }
+    }
+
+    async function loadStatusCalendarData() {
+      const monthSel = document.getElementById('statusMonthSelect');
+      const yearSel = document.getElementById('statusYearSelect');
+      
+      const now = new Date();
+      const year = yearSel ? parseInt(yearSel.value, 10) : now.getFullYear();
+      const month = monthSel ? parseInt(monthSel.value, 10) : 12;
+
+      try {
+        const res = await fetch(`/api/status-calendar?year=${year}&month=${month}`);
+        const data = await res.json();
+        if (data.success && data.data) {
+          currentStatusConfig = data.data;
+        } else {
+          currentStatusConfig = generateClientDefaultStatus(year, month);
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar dados do servidor, usando padrão local:', err);
+        currentStatusConfig = generateClientDefaultStatus(year, month);
+      }
+
+      // Sincroniza formulários com currentStatusConfig
+      if (monthSel) monthSel.value = currentStatusConfig.month;
+      if (yearSel) yearSel.value = currentStatusConfig.year;
+      const themeSel = document.getElementById('statusThemeSelect');
+      if (themeSel) themeSel.value = currentStatusConfig.theme || 'festive';
+      const phraseInput = document.getElementById('statusTitlePhraseInput');
+      if (phraseInput) phraseInput.value = currentStatusConfig.titlePhrase || STATUS_PHRASE_PRESETS[0];
+
+      renderStatusPoster();
+      adjustPosterResponsiveScale();
+    }
+
+    function generateClientDefaultStatus(year, month) {
+      const totalDays = new Date(year, month, 0).getDate();
+      const days = {};
+      for (let d = 1; d <= totalDays; d++) {
+        const dayOfWeek = new Date(year, month - 1, d).getDay();
+        if (dayOfWeek === 0 || dayOfWeek === 1) {
+          days[d] = 'OFF_DAY';
+        } else {
+          days[d] = 'AVAILABLE_FULL';
+        }
+      }
+      return {
+        year,
+        month,
+        theme: month === 12 ? 'festive' : 'classic',
+        titlePhrase: month === 12 ? STATUS_PHRASE_PRESETS[0] : STATUS_PHRASE_PRESETS[1],
+        whatsappCta: 'Reserve já seu horário!',
+        whatsappPhone: '21960003154',
+        days,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function onStatusMonthYearChange() {
+      loadStatusCalendarData();
+    }
+
+    function changeStatusMonth(delta) {
+      const monthSel = document.getElementById('statusMonthSelect');
+      const yearSel = document.getElementById('statusYearSelect');
+      let m = parseInt(monthSel.value, 10) + delta;
+      let y = parseInt(yearSel.value, 10);
+
+      if (m < 1) {
+        m = 12;
+        y--;
+      } else if (m > 12) {
+        m = 1;
+        y++;
+      }
+
+      monthSel.value = m;
+      yearSel.value = y;
+      loadStatusCalendarData();
+    }
+
+    function onStatusThemeChange() {
+      const themeSel = document.getElementById('statusThemeSelect');
+      if (!currentStatusConfig) return;
+      currentStatusConfig.theme = themeSel.value;
+      renderStatusPoster();
+    }
+
+    function updateStatusPosterLive() {
+      if (!currentStatusConfig) return;
+      const phraseInput = document.getElementById('statusTitlePhraseInput');
+      if (phraseInput) {
+        currentStatusConfig.titlePhrase = phraseInput.value;
+      }
+      renderStatusPoster();
+    }
+
+    function renderStatusPoster() {
+      if (!currentStatusConfig) return;
+      const card = document.getElementById('statusPosterCard');
+      const monthPill = document.getElementById('posterMonthNameText');
+      const subtitle = document.getElementById('posterSubtitleText');
+      const daysGrid = document.getElementById('posterDaysGrid');
+      const lblDays = document.getElementById('lblCurrentMonthDays');
+
+      const { year, month, theme, titlePhrase, days } = currentStatusConfig;
+
+      // 1. Atualiza imagem de fundo
+      const bgImage = theme === 'classic' ? '/status-bg-classic.jpg' : '/status-bg-festive.jpg';
+      card.style.backgroundImage = `url('${bgImage}')`;
+
+      // 2. Mês em destaque
+      const monthNameUpper = STATUS_MONTH_NAMES[month - 1].toUpperCase();
+      if (monthPill) monthPill.innerText = monthNameUpper;
+
+      // 3. Subtítulo
+      if (subtitle) subtitle.innerText = titlePhrase || 'Cuide de você e finalize o ano ainda mais linda! ♡';
+
+      // 4. Grade dos dias
+      const totalDays = new Date(year, month, 0).getDate();
+      const firstDayIndex = new Date(year, month - 1, 1).getDay(); // 0 = DOM, 1 = SEG...
+      if (lblDays) lblDays.innerText = `${totalDays} dias`;
+
+      let html = '';
+
+      // Células vazias antes do dia 1
+      for (let i = 0; i < firstDayIndex; i++) {
+        html += `
+          <div style="background: rgba(255, 237, 222, 0.42); border: 1px solid rgba(220, 185, 145, 0.35); border-radius: 12px; min-height: 80px;"></div>
+        `;
+      }
+
+      // Células para cada dia
+      for (let d = 1; d <= totalDays; d++) {
+        const st = (days && days[d]) ? days[d] : 'AVAILABLE_FULL';
+
+        if (st === 'AVAILABLE_FULL') {
+          html += `
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Disponível (Toque para alterar)" style="cursor: pointer; background: rgba(255, 246, 237, 0.88); border: 1px solid rgba(226, 194, 155, 0.75); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+              <span style="font-size: 19px; font-weight: 800; color: #3d230f; line-height: 1;">${d}</span>
+              <span style="font-size: 11px; font-weight: 600; color: #422610; line-height: 1.1;">Disponível</span>
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #f7d070); color: #381a04; font-size: 11px; font-weight: 900; box-shadow: 0 2px 4px rgba(212, 175, 55, 0.35);">✓</span>
+            </div>
+          `;
+        } else if (st === 'AVAILABLE_MORNING') {
+          html += `
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Disponível somente Manhã (Toque para alterar)" style="cursor: pointer; background: rgba(255, 248, 235, 0.92); border: 1px solid rgba(226, 194, 140, 0.8); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+              <span style="font-size: 19px; font-weight: 800; color: #3d230f; line-height: 1;">${d}</span>
+              <span style="font-size: 10px; font-weight: 700; color: #78350f; line-height: 1.1; text-align: center;">Disp. Manhã</span>
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; font-size: 10px; font-weight: 900; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.35);">🌅</span>
+            </div>
+          `;
+        } else if (st === 'AVAILABLE_AFTERNOON') {
+          html += `
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Disponível somente Tarde (Toque para alterar)" style="cursor: pointer; background: rgba(255, 248, 235, 0.92); border: 1px solid rgba(226, 194, 140, 0.8); box-shadow: 0 2px 6px rgba(180, 140, 100, 0.12); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+              <span style="font-size: 19px; font-weight: 800; color: #3d230f; line-height: 1;">${d}</span>
+              <span style="font-size: 10px; font-weight: 700; color: #78350f; line-height: 1.1; text-align: center;">Disp. Tarde</span>
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #ea580c, #f97316); color: #fff; font-size: 10px; font-weight: 900; box-shadow: 0 2px 4px rgba(234, 88, 12, 0.35);">🌇</span>
+            </div>
+          `;
+        } else if (st === 'OFF_DAY') {
+          html += `
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Não trabalho (Toque para alterar)" style="cursor: pointer; background: rgba(255, 178, 192, 0.88); border: 1px solid rgba(244, 114, 134, 0.55); box-shadow: 0 2px 6px rgba(220, 100, 120, 0.15); border-radius: 12px; min-height: 80px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+              <span style="font-size: 19px; font-weight: 800; color: #831843; line-height: 1;">${d}</span>
+              <span style="display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #991b1b; font-weight: 900;">✕</span>
+              <span style="font-size: 10px; font-weight: 600; color: #831843; line-height: 1.1; text-align: center;">Não trabalho</span>
+            </div>
+          `;
+        } else if (st === 'SOLD_OUT') {
+          html += `
+            <div onclick="openDayStatusModal(${d})" title="Dia ${d}: Não Há Mais Vagas Disponíveis (Toque para alterar)" style="cursor: pointer; background: rgba(255, 170, 185, 0.90); border: 1px solid rgba(244, 114, 134, 0.6); box-shadow: 0 2px 6px rgba(220, 100, 120, 0.15); border-radius: 12px; min-height: 80px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: transform 0.12s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">
+              <span style="font-size: 19px; font-weight: 800; color: #831843; line-height: 1;">${d}</span>
+              <span style="font-size: 9px; font-weight: 900; color: #881337; line-height: 1.12; text-align: center; letter-spacing: -0.2px;">NÃO HÁ<br>VAGAS<br>DISPONÍVEIS</span>
+            </div>
+          `;
+        }
+      }
+
+      // Células vazias para completar a grade
+      const totalRendered = firstDayIndex + totalDays;
+      const remainder = totalRendered % 7;
+      if (remainder !== 0) {
+        const trailingNeeded = 7 - remainder;
+        for (let j = 0; j < trailingNeeded; j++) {
+          html += `
+            <div style="background: rgba(255, 237, 222, 0.42); border: 1px solid rgba(220, 185, 145, 0.35); border-radius: 12px; min-height: 80px;"></div>
+          `;
+        }
+      }
+
+      if (daysGrid) daysGrid.innerHTML = html;
+    }
+
+    function openDayStatusModal(day) {
+      selectedEditingDay = day;
+      const modal = document.getElementById('dayStatusModal');
+      const title = document.getElementById('dayStatusModalTitle');
+      const monthName = currentStatusConfig ? STATUS_MONTH_NAMES[currentStatusConfig.month - 1] : 'Mês';
+
+      if (title) title.innerText = `Alterar Status — Dia ${day} de ${monthName}`;
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeDayStatusModal() {
+      const modal = document.getElementById('dayStatusModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      selectedEditingDay = null;
+    }
+
+    function selectDayStatusChoice(status) {
+      if (!selectedEditingDay || !currentStatusConfig) return;
+      if (!currentStatusConfig.days) currentStatusConfig.days = {};
+
+      currentStatusConfig.days[selectedEditingDay] = status;
+      closeDayStatusModal();
+      renderStatusPoster();
+
+      const labels = {
+        AVAILABLE_FULL: 'Disponível (Dia Todo)',
+        AVAILABLE_MORNING: 'Disponível somente Manhã',
+        AVAILABLE_AFTERNOON: 'Disponível somente a tarde',
+        OFF_DAY: 'Não trabalho',
+        SOLD_OUT: 'Não Há Mais Vagas Disponíveis'
+      };
+
+      showToast(`Dia ${selectedEditingDay} definido como: ${labels[status] || status}`);
+      saveStatusCalendarToServer(true);
+    }
+
+    function applyBatchStatus(scope, status) {
+      if (!currentStatusConfig) return;
+      const { year, month } = currentStatusConfig;
+      const totalDays = new Date(year, month, 0).getDate();
+      if (!currentStatusConfig.days) currentStatusConfig.days = {};
+
+      let count = 0;
+      for (let d = 1; d <= totalDays; d++) {
+        const dow = new Date(year, month - 1, d).getDay();
+        if (scope === 'SUNDAYS' && dow === 0) {
+          currentStatusConfig.days[d] = status;
+          count++;
+        } else if (scope === 'MONDAYS' && dow === 1) {
+          currentStatusConfig.days[d] = status;
+          count++;
+        } else if (scope === 'WEEKDAYS' && dow >= 2 && dow <= 6) {
+          currentStatusConfig.days[d] = status;
+          count++;
+        }
+      }
+
+      renderStatusPoster();
+      saveStatusCalendarToServer(true);
+      showToast(`${count} dias atualizados com sucesso!`);
+    }
+
+    async function syncStatusCalendarWithRealBookings() {
+      if (!currentStatusConfig) return;
+      const { year, month } = currentStatusConfig;
+
+      try {
+        showToast('Sincronizando com agendamentos reais...');
+        const res = await fetch('/api/status-calendar/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ year, month })
+        });
+        const data = await res.json();
+        if (data.success && data.data) {
+          currentStatusConfig = data.data;
+          renderStatusPoster();
+          showToast('✅ Sincronizado com os agendamentos reais do Studio JF!');
+        } else {
+          showToast(data.error || 'Erro ao sincronizar.', 'error');
+        }
+      } catch (err) {
+        showToast('Erro de conexão ao sincronizar com o banco.', 'error');
+      }
+    }
+
+    async function saveStatusCalendarToServer(silent = false) {
+      if (!currentStatusConfig) return;
+
+      try {
+        const res = await fetch('/api/status-calendar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentStatusConfig)
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (!silent) {
+            const monthName = STATUS_MONTH_NAMES[currentStatusConfig.month - 1];
+            showToast(`💾 Calendário de ${monthName} salvo com sucesso!`);
+          }
+        } else {
+          if (!silent) showToast(data.error || 'Erro ao salvar calendário.', 'error');
+        }
+      } catch (err) {
+        if (!silent) showToast('Erro de conexão ao salvar calendário.', 'error');
+      }
+    }
+
+    async function exportStatusCalendarImage() {
+      const poster = document.getElementById('statusPosterCard');
+      const btn = document.getElementById('btnExportStatusImage');
+      const btnText = document.getElementById('btnExportStatusImageText');
+      if (!poster) return;
+
+      const prevTransform = poster.style.transform;
+      poster.style.transform = 'none';
+
+      btn.disabled = true;
+      if (btnText) btnText.innerText = 'Renderizando HD...';
+
+      try {
+        const canvas = await html2canvas(poster, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: null,
+          logging: false,
+          scrollX: 0,
+          scrollY: 0
+        });
+
+        const monthName = STATUS_MONTH_NAMES[(currentStatusConfig?.month || 12) - 1];
+        const year = currentStatusConfig?.year || 2026;
+        const filename = `Studio-JF-Agenda-${monthName}-${year}.png`;
+
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        showToast(`📸 Imagem da agenda de ${monthName} baixada com sucesso!`);
+      } catch (err) {
+        console.error('Erro ao exportar imagem do status:', err);
+        showToast('Erro ao exportar imagem. Tente novamente.', 'error');
+      } finally {
+        poster.style.transform = prevTransform;
+        btn.disabled = false;
+        if (btnText) btnText.innerText = 'Baixar Imagem para o Status';
+      }
+    }
+
+    async function copyStatusCalendarImage() {
+      const poster = document.getElementById('statusPosterCard');
+      if (!poster) return;
+      const prevTransform = poster.style.transform;
+      poster.style.transform = 'none';
+
+      try {
+        showToast('Processando cópia em alta resolução...');
+        const canvas = await html2canvas(poster, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: null,
+          logging: false
+        });
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            showToast('Não foi possível gerar a imagem para cópia.', 'error');
+            return;
+          }
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            showToast('📋 Imagem copiada! Cole no WhatsApp Web (Ctrl + V).');
+          } catch (clipErr) {
+            const link = document.createElement('a');
+            link.download = `Studio-JF-Agenda.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Cópia direta bloqueada pelo navegador. Imagem baixada!', 'info');
+          }
+        }, 'image/png');
+      } catch (err) {
+        console.error('Erro ao copiar imagem:', err);
+        showToast('Erro ao capturar imagem.', 'error');
+      } finally {
+        poster.style.transform = prevTransform;
+      }
+    }
+
+    function adjustPosterResponsiveScale() {
+      const viewport = document.getElementById('statusPosterViewport');
+      const card = document.getElementById('statusPosterCard');
+      if (!viewport || !card) return;
+      const availWidth = viewport.clientWidth - 16;
+      if (availWidth < 1024 && availWidth > 200) {
+        const scale = availWidth / 1024;
+        card.style.transform = `scale(${scale})`;
+        card.style.transformOrigin = 'top center';
+        viewport.style.height = `${Math.ceil(1024 * scale + 24)}px`;
+      } else {
+        card.style.transform = 'none';
+        viewport.style.height = 'auto';
+      }
+    }
+    window.addEventListener('resize', adjustPosterResponsiveScale);
 
     // Inicializa carregando agendamentos, catálogo e CRM de clientes
     fetchDashboardData();

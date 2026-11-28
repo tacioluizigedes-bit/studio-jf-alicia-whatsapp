@@ -12,6 +12,7 @@ import { sendHumanizedMessage } from './services/humanizedPresenceHelper';
 import { SALON_CONFIG } from './config/salonConfig';
 import { appointmentRouter } from './routes/appointmentRoutes';
 import { availabilityRouter } from './routes/availabilityRoutes';
+import { statusCalendarRouter } from './routes/statusCalendarRoutes';
 import { startExpirationJob } from './jobs/expirationJob';
 import { startWeeklyReportJob } from './jobs/weeklyReportJob';
 import { start24hReminderJob } from './jobs/reminderJob';
@@ -53,6 +54,7 @@ app.use(express.json());
 app.use('/api/appointments', appointmentRouter);
 app.use('/api/dashboard', appointmentRouter);
 app.use('/api/availability', availabilityRouter);
+app.use('/api/status-calendar', statusCalendarRouter);
 
 const INITIAL_PORT = parseInt(process.env.PORT || '3000', 10);
 
@@ -724,18 +726,22 @@ app.get(['/', '/chat'], (req: Request, res: Response) => {
 });
 
 /**
- * Rota para servir a logo oficial do Studio JF Lash e Designer (/logo-jf.png e /favicon.ico)
+ * Rota para servir a logo oficial e fundos do Calendário de Status (/logo-jf.png, /logo-jf-transparent.png, /status-bg-festive.jpg, /status-bg-classic.jpg)
  */
-app.get(['/logo-jf.png', '/favicon.png', '/favicon.ico'], (req: Request, res: Response) => {
-  const distLogo = path.resolve(__dirname, 'views', 'logo-jf.png');
-  if (fs.existsSync(distLogo)) {
+app.get([
+  '/logo-jf.png', '/favicon.png', '/favicon.ico',
+  '/logo-jf-transparent.png', '/status-bg-festive.jpg', '/status-bg-classic.jpg'
+], (req: Request, res: Response) => {
+  const filename = path.basename(req.path);
+  const distFile = path.resolve(__dirname, 'views', filename);
+  if (fs.existsSync(distFile)) {
     res.setHeader('Cache-Control', 'public, max-age=86400');
-    return res.sendFile(distLogo);
+    return res.sendFile(distFile);
   }
-  const srcLogo = path.resolve(process.cwd(), 'src', 'views', 'logo-jf.png');
-  if (fs.existsSync(srcLogo)) {
+  const srcFile = path.resolve(process.cwd(), 'src', 'views', filename);
+  if (fs.existsSync(srcFile)) {
     res.setHeader('Cache-Control', 'public, max-age=86400');
-    return res.sendFile(srcLogo);
+    return res.sendFile(srcFile);
   }
   return res.status(404).end();
 });
