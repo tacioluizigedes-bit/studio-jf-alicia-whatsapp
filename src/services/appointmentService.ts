@@ -1822,8 +1822,8 @@ export class AppointmentService {
     }
 
     // Cria registro de cliente importado do telefone
-    const tz = SALON_CONFIG.timezone;
-    const nowDt = DateTime.now().setZone(tz).toJSDate();
+    // IMPORTANTE: Utiliza data histórica antiga (ano 2000) e reminderSent24h: true para NUNCA disparar lembretes
+    const dummyHistoricalDate = new Date('2000-01-01T12:00:00.000Z');
     const formattedPhone = cleanPhone ? (cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`) : '';
     const noteText = notes ? `[Contato Importado] ${notes}` : `[Contato Importado da Agenda do Telefone]`;
 
@@ -1832,12 +1832,13 @@ export class AppointmentService {
         clientName: cleanName,
         whatsappPhone: formattedPhone,
         service: 'Cliente Cadastrada (Agenda do Telefone)',
-        appointmentDate: nowDt,
-        depositDeadline: nowDt,
+        appointmentDate: dummyHistoricalDate,
+        depositDeadline: dummyHistoricalDate,
         totalAmount: 0,
         depositAmount: 0,
         depositStatus: 'EXEMPT',
         generalStatus: 'CONFIRMED',
+        reminderSent24h: true,
         notes: noteText
       }
     });

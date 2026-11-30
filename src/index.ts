@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { CalendarService } from './services/calendarService';
+import { prisma } from './lib/prisma';
 import { AIService } from './services/aiService';
 import { WhatsAppService } from './services/whatsappService';
 import { SessionManager } from './services/sessionManager';
@@ -853,6 +854,27 @@ function startServer(port: number) {
     // Restaura catálogo salvo no Cofre da Nuvem (caso haja alterações prévias em produção)
     await restoreCatalogFromVault().catch(() => {});
     serviceCatalogService.getAllServices();
+
+    // Saneamento preventivo da base de dados:
+    // Garante que contatos importados / cadastrados na agenda não acionem lembretes de atendimento
+    try {
+      await prisma.appointment.updateMany({
+        where: {
+          OR: [
+            { service: 'Cliente Cadastrada (Agenda do Telefone)' },
+            { service: 'Cadastro de Contato' },
+            { notes: { contains: '[Contato Importado]' } },
+          ],
+        },
+        data: {
+          appointmentDate: new Date('2000-01-01T12:00:00.000Z'),
+          reminderSent24h: true,
+        },
+      });
+      console.log('🧹 [SANEAMENTO DB] Contatos importados regularizados com sucesso.');
+    } catch (e) {
+      console.warn('⚠️ [SANEAMENTO DB] Aviso ao verificar contatos:', e);
+    }
 
     startExpirationJob();
     startWeeklyReportJob();

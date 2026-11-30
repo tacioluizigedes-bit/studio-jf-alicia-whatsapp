@@ -5,6 +5,7 @@
  * Execução: node --test test/studio_full_suite.test.js
  */
 
+process.env.NODE_ENV = 'test';
 const { test, describe, before } = require('node:test');
 const assert = require('node:assert/strict');
 const { DateTime } = require('luxon');
@@ -12,7 +13,9 @@ const { DateTime } = require('luxon');
 // Importações dos serviços (compilados em dist/)
 const { resolveSenderRole, CONFIG } = require('../dist/config/phoneRoutingService');
 const { isSlotBlockedByPersonalRules } = require('../dist/services/scheduleRulesService');
-const { processClientBookingRules, checkReschedulePolicy } = require('../dist/services/clientFlowService');
+const { processClientBookingRules, checkReschedulePolicy, handleClientFlow, isClientInHandover, markClientHandover } = require('../dist/services/clientFlowService');
+const { process24hReminders, processArrivalTimeReminders, processMondayWeeklyClientReminders } = require('../dist/jobs/reminderJob');
+const { SALON_CONFIG } = require('../dist/config/salonConfig');
 const { checkSessionActivity } = require('../dist/services/sessionManager');
 const { handleOwnerCommands } = require('../dist/services/ownerControlService');
 const { inferAppointmentDurationMinutes, AppointmentService } = require('../dist/services/appointmentService');
@@ -290,6 +293,151 @@ describe('--- BATERIA DE TESTES STUDIO JF DESIGNER ---', () => {
         assert.doesNotMatch(found.formattedDate, /Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/i, 'Não deve conter dias em inglês');
       } finally {
         await prisma.appointment.delete({ where: { id: created.id } });
+      }
+    });
+  });
+
+  // =========================================================================
+  // TESTE 9: Regularização da Assistente Alícia (Lembrete Exclusivo & Repasse para Janaína)
+  // =========================================================================
+  describe('9. Regularização da Assistente Alícia (Lembrete Exclusivo & Repasse para Janaína)', () => {
+    function createMockWhatsApp() {
+      const sent = [];
+      return {
+        sent,
+        async sendMessage(to, text) {
+          sent.push({ to, text });
+          return true;
+        },
+        async sendPresenceUpdate() { return true; },
+        async markRead() { return true; },
+        async sendSeen() { return true; },
+      };
+    }
+
+    test('1. Confirmação: Cliente responde "1" ou "sim" -> confirma agendamento, encaminha para Janaína e ativa handover', async () => {
+      const aptService = new AppointmentService();
+      const mockWA = createMockWhatsApp();
+      const clientPhone = '5521977771234';
+      const tomorrow = DateTime.now().setZone('America/Sao_Paulo').plus({ days: 1 }).set({ hour: 14, minute: 0 }).toJSDate();
+
+      const created = await prisma.appointment.create({
+        data: {
+          clientName: 'Rebeca Lima Teste',
+          whatsappPhone: clientPhone,
+          service: 'Manutenção Cílios',
+          appointmentDate: tomorrow,
+          totalAmount: 110,
+          depositAmount: 0,
+          depositStatus: 'EXEMPT',
+          generalStatus: 'PRE_SCHEDULED',
+          depositDeadline: tomorrow,
+          isFirstAppointment: false,
+        },
+      });
+
+      try {
+        const result = await handleClientFlow(mockWA, clientPhone, '1');
+        assert.equal(result.isHandoverTriggered, true, 'Handover deve ser ativado');
+        assert.equal(isClientInHandover(clientPhone), true, 'Cliente deve constar em handover');
+
+        // Verifica se o agendamento foi confirmado no banco
+        const updated = await prisma.appointment.findUnique({ where: { id: created.id } });
+        assert.equal(updated.generalStatus, 'CONFIRMED', 'Status geral deve ser CONFIRMED');
+        assert.equal(updated.confirmedBy, 'Cliente (WhatsApp)');
+
+        // Verifica mensagens enviadas: 1 para a Janaína (encaminhamento) e 1 para a cliente (confirmação carinhosa)
+        const ownerPhone = SALON_CONFIG.ownerPhone || '5521993826303';
+        const ownerMsg = mockWA.sent.find((m) => m.to === ownerPhone);
+        assert.ok(ownerMsg, 'Deve ter encaminhado para a Janaína');
+        assert.match(ownerMsg.text, /Confirmação de Atendimento Recebida/i);
+        assert.match(ownerMsg.text, /Rebeca Lima Teste/);
+        assert.match(ownerMsg.text, /"1"/);
+
+        const clientMsg = mockWA.sent.find((m) => m.to.includes('977771234'));
+        assert.ok(clientMsg, 'Deve ter respondido carinhosamente para a cliente');
+        assert.match(clientMsg.text, /Sua presença está confirmada com a Janaína/i);
+        assert.doesNotMatch(clientMsg.text, /Excelente escolha/i, 'NÃO pode enviar script de venda de procedimentos');
+      } finally {
+        await prisma.appointment.delete({ where: { id: created.id } });
+      }
+    });
+
+    test('2. Remarcação: Cliente responde "2" ou "preciso remarcar" -> encaminha para Janaína e ativa handover', async () => {
+      const mockWA = createMockWhatsApp();
+      const clientPhone = '5521977775678';
+      const tomorrow = DateTime.now().setZone('America/Sao_Paulo').plus({ days: 1 }).set({ hour: 16, minute: 0 }).toJSDate();
+
+      const created = await prisma.appointment.create({
+        data: {
+          clientName: 'Carla Dias Teste',
+          whatsappPhone: clientPhone,
+          service: 'Design de Sobrancelha',
+          appointmentDate: tomorrow,
+          totalAmount: 35,
+          depositAmount: 0,
+          depositStatus: 'EXEMPT',
+          generalStatus: 'PRE_SCHEDULED',
+          depositDeadline: tomorrow,
+          isFirstAppointment: false,
+        },
+      });
+
+      try {
+        const result = await handleClientFlow(mockWA, clientPhone, '2');
+        assert.equal(result.isHandoverTriggered, true);
+        assert.equal(isClientInHandover(clientPhone), true);
+
+        const ownerPhone = SALON_CONFIG.ownerPhone || '5521993826303';
+        const ownerMsg = mockWA.sent.find((m) => m.to === ownerPhone);
+        assert.ok(ownerMsg, 'Deve repassar remarcação para Janaína');
+        assert.match(ownerMsg.text, /Remarcação \/ Não Comparecimento/i);
+        assert.match(ownerMsg.text, /Carla Dias Teste/);
+
+        const clientMsg = mockWA.sent.find((m) => m.to.includes('977775678'));
+        assert.ok(clientMsg);
+        assert.match(clientMsg.text, /Já avisei a Janaína sobre sua mensagem/i);
+      } finally {
+        await prisma.appointment.delete({ where: { id: created.id } });
+      }
+    });
+
+    test('3. Handover ativo: Novas mensagens da cliente são repassadas em silêncio para Janaína sem resposta do bot', async () => {
+      const mockWA = createMockWhatsApp();
+      const clientPhone = '5521988884321';
+      markClientHandover(clientPhone);
+
+      const result = await handleClientFlow(mockWA, clientPhone, 'Amanhã você já marcou 17hs');
+      assert.equal(result.status, 'handover_active');
+      assert.equal(result.reply, '', 'Bot deve ficar em silêncio para a cliente');
+
+      const ownerPhone = SALON_CONFIG.ownerPhone || '5521993826303';
+      const ownerMsg = mockWA.sent.find((m) => m.to === ownerPhone);
+      assert.ok(ownerMsg, 'Mensagem deve ser encaminhada para Janaína');
+      assert.match(ownerMsg.text, /Amanhã você já marcou 17hs/);
+
+      const clientMsg = mockWA.sent.find((m) => m.to.includes('988884321'));
+      assert.equal(clientMsg, undefined, 'Nenhuma mensagem deve ser enviada para a cliente pelo bot');
+    });
+
+    test('4. Importação de Contatos: Contatos importados têm data histórica (ano 2000) e reminderSent24h: true', async () => {
+      const aptService = new AppointmentService();
+      const result = await aptService.importContactAsClient('Cliente Agenda Teste', '21966665555', 'Importada do Chip');
+      assert.equal(result.success, true);
+
+      const apt = await prisma.appointment.findFirst({
+        where: { whatsappPhone: { contains: '966665555' } },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      try {
+        assert.ok(apt, 'Registro de cliente importado deve ser criado');
+        assert.equal(apt.reminderSent24h, true, 'reminderSent24h deve ser true para evitar disparo de lembrete');
+        assert.equal(new Date(apt.appointmentDate).getFullYear(), 2000, 'Data deve ser histórica (ano 2000)');
+      } finally {
+        if (apt) {
+          await prisma.appointment.delete({ where: { id: apt.id } });
+        }
       }
     });
   });

@@ -30,6 +30,7 @@ export async function process24hReminders() {
         generalStatus: { not: 'CANCELLED' },
         depositStatus: { in: ['CONFIRMED', 'EXEMPT'] },
         reminderSent24h: false,
+        service: { notIn: ['Cliente Cadastrada (Agenda do Telefone)', 'Cadastro de Contato', 'Importação de Contato'] },
         appointmentDate: {
           gte: windowStart,
           lte: windowEnd,
@@ -38,14 +39,22 @@ export async function process24hReminders() {
       orderBy: { appointmentDate: 'asc' },
     });
 
-    if (upcomingAppointments.length === 0) {
+    // Filtra agendamentos reais válidos (ignora contatos importados e cadastros fictícios)
+    const validAppointments = upcomingAppointments.filter(
+      (apt) =>
+        !apt.notes?.includes('[Contato Importado]') &&
+        !apt.service?.includes('Cliente Cadastrada') &&
+        !apt.service?.includes('Cadastro')
+    );
+
+    if (validAppointments.length === 0) {
       return { processedCount: 0 };
     }
 
-    console.log(`⏰ [CRON LEMBRETE 1 DIA ANTES] Encontrados ${upcomingAppointments.length} agendamento(s) para disparo de lembrete.`);
+    console.log(`⏰ [CRON LEMBRETE 1 DIA ANTES] Encontrados ${validAppointments.length} agendamento(s) para disparo de lembrete.`);
 
     let sentCount = 0;
-    for (const apt of upcomingAppointments) {
+    for (const apt of validAppointments) {
       try {
         const cleanPhone = (apt.whatsappPhone || '').replace(/\D/g, '');
         let clientSent = false;
@@ -86,9 +95,9 @@ export async function process24hReminders() {
 }
 
 /**
- * Dispara o lembrete na hora/proximidade do atendimento (estilo MinhaAgenda:
- * "Atendimento: Michele Novo - Manutenção... 03/11/2026 às 19:00")
- * tanto para a Janaína quanto para a cliente!
+ * Dispara o lembrete na hora/proximidade do atendimento no padrão MinhaAgenda:
+ * Notifica exclusivamente a Janaína sobre o atendimento iminente.
+ * (A cliente não recebe mensagens adicionais, mantendo apenas o lembrete de confirmação de 24h).
  */
 export async function processArrivalTimeReminders() {
   try {
@@ -110,7 +119,11 @@ export async function processArrivalTimeReminders() {
     });
 
     const pendingArrival = imminentAppointments.filter(
-      (apt) => !(apt.notes || '').includes('[LembreteHoraEnviado]')
+      (apt) =>
+        !(apt.notes || '').includes('[LembreteHoraEnviado]') &&
+        !(apt.notes || '').includes('[Contato Importado]') &&
+        !apt.service?.includes('Cliente Cadastrada') &&
+        !apt.service?.includes('Cadastro')
     );
 
     if (pendingArrival.length === 0) {
@@ -124,7 +137,7 @@ export async function processArrivalTimeReminders() {
         const dateStr = aptDt.toFormat('dd/MM/yyyy');
         const timeStr = aptDt.toFormat('HH:mm');
 
-        // 1. Alerta estilo MinhaAgenda para a Janaína
+        // Alerta estilo MinhaAgenda exclusivo para a Janaína
         let ownerSent = false;
         if (SALON_CONFIG.ownerPhone) {
           const ownerAlert =
@@ -134,19 +147,9 @@ export async function processArrivalTimeReminders() {
           ownerSent = await whatsappService.sendMessage(SALON_CONFIG.ownerPhone, ownerAlert);
         }
 
-        // 2. Lembrete de horário para a Cliente (se tiver telefone válido)
-        let clientSent = false;
-        const cleanPhone = (apt.whatsappPhone || '').replace(/\D/g, '');
-        if (cleanPhone.length >= 10 && !cleanPhone.endsWith('00000000')) {
-          const clientAlert =
-            `✨ *Lembrete de Atendimento — Studio JF*\n\n` +
-            `Oi, *${apt.clientName}*! Passando para lembrar do seu atendimento confirmado de *${apt.service}* hoje (*${dateStr}*) às *${timeStr}*.\n` +
-            `📍 Local: ${SALON_CONFIG.address}\n\n` +
-            `Estamos te esperando! 💖`;
-          clientSent = await whatsappService.sendMessage(apt.whatsappPhone, clientAlert);
-        }
-
-        if (ownerSent || clientSent) {
+        // Para a cliente, NÃO enviamos mensagens automáticas adicionais no horário.
+        // A Alícia apenas envia o lembrete de confirmação de véspera (~24h).
+        if (ownerSent) {
           const updatedNotes = apt.notes
             ? `${apt.notes} | [LembreteHoraEnviado]`
             : '[LembreteHoraEnviado]';
@@ -169,67 +172,12 @@ export async function processArrivalTimeReminders() {
 }
 
 /**
- * Função responsável por enviar na Segunda-feira o lembrete da semana para TODAS as clientes
- * que estão agendadas na semana vigente (Segunda a Sábado).
+ * Rotina semanal:
+ * Conforme instrução da Janaína, a Alícia não deve disparar mensagens semanais antecipadas para clientes,
+ * concentrando-se exclusivamente no lembrete de confirmação de 1 dia antes (~24h).
  */
 export async function processMondayWeeklyClientReminders(forceRun: boolean = false) {
-  try {
-    const tz = SALON_CONFIG.timezone;
-    const now = DateTime.now().setZone(tz);
-
-    if (!forceRun && (now.weekday !== 1 || now.hour < 8)) {
-      return { processedCount: 0 };
-    }
-
-    const weekMondayTag = `[LembreteSemanal:${now.startOf('week').toISODate()}]`;
-    const weekStart = now.toJSDate();
-    const weekEnd = now.endOf('week').toJSDate();
-
-    const weekAppointments = await prisma.appointment.findMany({
-      where: {
-        generalStatus: { not: 'CANCELLED' },
-        depositStatus: { in: ['CONFIRMED', 'EXEMPT'] },
-        appointmentDate: {
-          gte: weekStart,
-          lte: weekEnd,
-        },
-      },
-      orderBy: { appointmentDate: 'asc' },
-    });
-
-    const pendingWeekly = weekAppointments.filter(
-      (apt) => !(apt.notes || '').includes(weekMondayTag)
-    );
-
-    if (pendingWeekly.length === 0) {
-      return { processedCount: 0 };
-    }
-
-    console.log(`📅 [CRON SEGUNDA-FEIRA] Enviando lembrete semanal para ${pendingWeekly.length} cliente(s) agendada(s) na semana...`);
-
-    let sentCount = 0;
-    for (const apt of pendingWeekly) {
-      try {
-        const sent = await sendWeeklyClientReminderNotification(apt);
-        if (sent) {
-          const updatedNotes = apt.notes ? `${apt.notes} | ${weekMondayTag}` : weekMondayTag;
-          await prisma.appointment.update({
-            where: { id: apt.id },
-            data: { notes: updatedNotes },
-          });
-          sentCount++;
-          console.log(`✅ [CRON SEGUNDA-FEIRA] Lembrete da semana entregue para ${apt.clientName} (${apt.whatsappPhone}).`);
-        }
-      } catch (err) {
-        console.error(`❌ [CRON SEGUNDA-FEIRA] Erro ao enviar lembrete semanal para ${apt.id}:`, err);
-      }
-    }
-
-    return { processedCount: sentCount };
-  } catch (error) {
-    console.error('❌ [CRON SEGUNDA-FEIRA] Erro ao processar lembretes semanais das clientes:', error);
-    return { processedCount: 0, error };
-  }
+  return { processedCount: 0 };
 }
 
 /**

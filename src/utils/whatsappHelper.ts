@@ -87,8 +87,11 @@ export async function sendHumanizedMessage(
       await whatsappClient.sendPresenceUpdate('composing', cleanPhone);
     }
 
-    // 3. Aguarda intervalo mínimo de 5 segundos + jitter humano
-    const naturalDelay = Math.max(5000, delayMs) + Math.floor(Math.random() * 1500);
+    // 3. Aguarda intervalo mínimo de 5 segundos + jitter humano (ou delay curto em testes)
+    const isTestEnv = process.env.NODE_ENV === 'test' || process.env.FAST_TEST === '1' || !!process.env.NODE_TEST_CONTEXT;
+    const naturalDelay = isTestEnv
+      ? 10
+      : Math.max(5000, delayMs) + Math.floor(Math.random() * 1500);
     console.log(`⌨️ [WHATSAPP HELPER] Humanized typing ativo para ${cleanPhone} por ${(naturalDelay / 1000).toFixed(1)}s`);
     await sleep(naturalDelay);
 

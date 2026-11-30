@@ -22,7 +22,7 @@ const loadBaileys = new Function(
 ) as () => Promise<typeof import('@whiskeysockets/baileys')>;
 
 import { handleOwnerCommands } from './ownerControlService';
-import { handleClientFlow } from './clientFlowService';
+import { handleClientFlow, markClientHandover } from './clientFlowService';
 import { resolveSenderRole, normalizePhoneDigits } from '../config/phoneRoutingService';
 import { SALON_CONFIG } from '../config/salonConfig';
 import { WhatsAppClientLike } from '../utils/whatsappHelper';
@@ -636,8 +636,19 @@ export async function initWhatsAppConnection(skipVaultRestore: boolean = false):
         try {
           if (!msg.message || !msg.key) continue;
 
-          // 1. Ignora mensagens enviadas pelo próprio bot (fromMe: true)
-          if (msg.key.fromMe) continue;
+          // 1. Se a mensagem foi enviada pelo próprio aparelho / Janaína (fromMe: true),
+          // ativa o Handover automático para este contato, garantindo que a Alícia NÃO interfira!
+          if (msg.key.fromMe) {
+            const destJid = msg.key.remoteJid || '';
+            if (destJid && !destJid.endsWith('@g.us') && destJid !== 'status@broadcast') {
+              const destPhone = normalizeWhatsAppSender(destJid, (msg.key as any).remoteJidAlt);
+              if (destPhone) {
+                markClientHandover(destPhone);
+                console.log(`👤 [HANDOVER AUTOMÁTICO] Janaína enviou mensagem direta para ${destPhone}. Alícia em silêncio.`);
+              }
+            }
+            continue;
+          }
 
           const remoteJid = msg.key.remoteJid || '';
 
